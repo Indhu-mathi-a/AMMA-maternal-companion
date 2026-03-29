@@ -108,6 +108,7 @@ function openSettings() {
   document.getElementById('si-weight').value = user.weight || "";
   document.getElementById('si-height').value = user.height || "";
   document.getElementById('si-phone').value = user.phone;
+
   document.getElementById('set-ov').classList.add('open');
 }
 
@@ -123,15 +124,15 @@ function updateApp() {
   renderPersonalizedDiet();
   // Sync the week grid with current trimester
   const trimester = Math.max(1, Math.min(3, Math.ceil(user.week / 13)));
-  
+
   // Highlight correct tab
   document.querySelectorAll('.tt').forEach((tab, idx) => {
     if (idx + 1 === trimester) tab.classList.add('active');
     else tab.classList.remove('active');
   });
-  
+
   buildWkGrid(trimester);
-  
+
   // Update timeline if it's currently rendered
   const m = document.getElementById('milestone-container');
   if (m && m.innerHTML !== "") {
@@ -147,10 +148,11 @@ function saveSettings() {
   const newWeight = parseFloat(document.getElementById('si-weight').value);
   const newHeight = parseInt(document.getElementById('si-height').value);
 
-  if (newName) { 
-    user.name = newName; 
+
+  if (newName) {
+    user.name = newName;
     // Only update ename if it doesn't already exist or we want to overwrite
-    user.ename = newName; 
+    user.ename = newName;
   }
   if (newWeek && newWeek >= 1 && newWeek <= 40) user.week = newWeek;
   if (newPhone) user.phone = newPhone;
@@ -158,10 +160,12 @@ function saveSettings() {
   if (!isNaN(newWeight)) user.weight = newWeight;
   if (!isNaN(newHeight)) user.height = newHeight;
 
+
+
   localStorage.setItem('amma_user', JSON.stringify(user));
   updateApp();
   closeSettings();
-  toast('✅ தகவல்கள் சேமிக்கப்பட்டன!');
+
 }
 
 function handleLogout() {
@@ -172,7 +176,7 @@ function handleLogout() {
 }
 
 /* DATA */
-let GEMINI_API_KEY = localStorage.getItem('amma_api_key') || "AIzaSyCztWUEJUnhz-aWJYTJGqzVVRfgi0dPy4c";
+let GEMINI_API_KEY = "AIzaSyCt1puIe29cEH0p8GB44vAu2M4OcHE3SNE"; // Placeholder - Recommend user uses their own valid key if this one fails
 
 // Simulated AI Responses for Demo Mode
 const DEMO_AI = {
@@ -181,7 +185,22 @@ const DEMO_AI = {
   "வலி": "லேசான இடுப்பு வலி வரலாம். ஆனால் அதிக வலி அல்லது ரத்தப்போக்கு இருந்தால் உடனே 'SOS' பட்டனை அழுத்தி உதவி கோரவும். 🏥",
   "தூக்கம்": "இடது பக்கம் சரிந்து தூங்குவது (Left Side Sleeping) குழந்தைக்கு ரத்த ஓட்டத்தை அதிகரிக்கும். வசதியான தலையணைகளை பயன்படுத்துங்கள். 😴",
   "சத்த": "குழந்தைக்கு இப்போது உங்கள் சத்தம் கேட்கும். நல்ல பாடல்களை கேளுங்கள், குழந்தையிடம் அன்பாக பேசுங்கள். 🎵",
-  "default": "வணக்கம் அம்மா! உங்கள் கேள்விக்கு இப்போது என்னால் முழுமையாக பதில் சொல்ல முடியவில்லை (API Issue). ஆனால் நான் எப்போதும் உங்களுடன் இருக்கிறேன். ஏதேனும் அவசரம் என்றால் SOS பட்டனை அழுத்தவும். 🌸"
+  "இரும்பு": "இரும்பு மாத்திரை தினமும் காலை சாப்பிட்ட பிறகு எடுங்கள். முருங்கை கீரை, கொள்ளு போன்ற உணவுகளும் இரும்பு தரும். 💊",
+  "கால்சியம்": "கால்சியம் குழந்தையின் எலும்புகளுக்கு மிக முக்கியம். ராகி கஞ்சி, பால், தயிர் அதிகம் குடிக்கவும். 🥛",
+  "புரதம்": "புரதம் குழந்தை வளர்ச்சிக்கு அவசியம். மீன், முட்டை, கொள்ளு, பருப்பு வகைகள் சாப்பிடுங்கள். 🐟",
+  "நடை": "தினமும் 30 நிமிட நடை பயிற்சி செய்யுங்கள். இது உடல் ஆரோக்கியத்திற்கு மிக நல்லது. 🚶‍♀️",
+  "அசைவு": "குழந்தையின் அசைவை தினமும் கவனியுங்கள். ஒரு மணி நேரத்தில் 10 முறை அசைய வேண்டும். இல்லையென்றால் மருத்துவரிடம் சொல்லுங்கள்.",
+  "வீக்கம்": "கால் வீக்கம் இருந்தால் கால்களை உயர்த்தி வையுங்கள். அதிக வீக்கம் இருந்தால் மருத்துவரிடம் செல்லுங்கள்.",
+  "குமட்டல்": "குமட்டல் இருந்தால் சிறிய அளவில் அடிக்கடி சாப்பிடுங்கள். இஞ்சி டீ மிக நல்லது. 🍵",
+  "தலைவலி": "லேசான தலைவலி வரலாம். ஆனால் தீவிர தலைவலி அல்லது கண் மங்கல் இருந்தால் உடனே மருத்துவரிடம் செல்லுங்கள்.",
+  "தண்ணீர்": "தினமும் 8-10 கிளாஸ் தண்ணீர் குடிக்கவும். இது குழந்தைக்கு மிக முக்கியம். 💧",
+  "பிரசவம்": "பிரசவம் பற்றி பயப்படாதீர்கள். மருத்துவரின் ஆலோசனைப்படி தயார்படுங்கள். பிரசவ பை தயார் செய்யுங்கள்.",
+  "பால்": "பிரசவத்திற்கு பிறகு தாய்பால் மட்டுமே குழந்தைக்கு கொடுங்கள். இது குழந்தைக்கு மிக நல்லது. 🤱",
+  "மருத்துவர்": "மருத்துவரை தவறாமல் சந்தியுங்கள். கர்ப்ப காலத்தில் மருத்துவ சோதனைகள் மிக முக்கியம். 🏥",
+  "உடல் எடை": "கர்ப்ப காலத்தில் எடை அதிகரிப்பது இயல்பானது. மருத்துவரின் ஆலோசனைப்படி கவனியுங்கள்.",
+  "இரத்த அழுத்தம்": "இரத்த அழுத்தத்தை தவறாமல் சோதிக்கவும். அதிக இரத்த அழுத்தம் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.",
+  "நீரிழிவு": "கர்ப்ப கால நீரிழிவு நோய் வரலாம். சர்க்கரை அதிகமான உணவுகளை குறைக்கவும்.",
+  "default": "வணக்கம் அம்மா! நான் உங்கள் கர்ப்ப கால AI உதவியாளர். உங்கள் கேள்விக்கு பதில் சொல்ல முயற்சிக்கிறேன். மிக முக்கியமான விஷயங்களுக்கு மருத்துவரிடம் கேளுங்கள். 🌸"
 };
 
 const remData = [
@@ -289,100 +308,100 @@ const wkInfo = {
 ====================================================== */
 const schemesData = [
   {
-    id:'s1', type:'central', cat:['cash','nutrition'],
-    em:'🤰', col:'#F43F5E',
-    name:'PM Matru Vandana Yojana (PMMVY)',
-    tamil:'பிரதம மந்திரி மாதுரு வந்தனா யோஜனா',
-    badge:'💰 Rs.5,000 பண உதவி',
-    desc:'கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு மத்திய அரசு Rs.5,000 வழங்குகிறது. முதல் குழந்தைக்கு மட்டும்.',
-    benefits:['Rs.1,000 — கர்ப்பம் பதிவு செய்த பிறகு','Rs.2,000 — 6 மாத antenatal check-up பிறகு','Rs.2,000 — குழந்தை பிறந்து BCG/OPV/DPT தடுப்பூசி பிறகு'],
-    who:'வயது 19+ கர்ப்பிணி பெண்கள். முதல் உயிரோடு பிறந்த குழந்தை.',
-    how:'அருகில் உள்ள Anganwadi / PHC-ல் விண்ணப்பிக்கவும். Aadhar, Bank account தேவை.',
-    link:'https://pmmvy.wcd.gov.in/'
+    id: 's1', type: 'central', cat: ['cash', 'nutrition'],
+    em: '🤰', col: '#F43F5E',
+    name: 'PM Matru Vandana Yojana (PMMVY)',
+    tamil: 'பிரதம மந்திரி மாதுரு வந்தனா யோஜனா',
+    badge: '💰 Rs.5,000 பண உதவி',
+    desc: 'கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு மத்திய அரசு Rs.5,000 வழங்குகிறது. முதல் குழந்தைக்கு மட்டும்.',
+    benefits: ['Rs.1,000 — கர்ப்பம் பதிவு செய்த பிறகு', 'Rs.2,000 — 6 மாத antenatal check-up பிறகு', 'Rs.2,000 — குழந்தை பிறந்து BCG/OPV/DPT தடுப்பூசி பிறகு'],
+    who: 'வயது 19+ கர்ப்பிணி பெண்கள். முதல் உயிரோடு பிறந்த குழந்தை.',
+    how: 'அருகில் உள்ள Anganwadi / PHC-ல் விண்ணப்பிக்கவும். Aadhar, Bank account தேவை.',
+    link: 'https://pmmvy.wcd.gov.in/'
   },
   {
-    id:'s2', type:'central', cat:['nutrition'],
-    em:'🍱', col:'#14B8A6',
-    name:'ICDS — Anganwadi Nutrition Programme',
-    tamil:'ஒருங்கிணைந்த குழந்தை வளர்ச்சி திட்டம் (ICDS)',
-    badge:'🍱 இலவச ஊட்டச்சத்து',
-    desc:'Anganwadi மையம் மூலம் கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு இலவச சத்துணவு வழங்கப்படுகிறது.',
-    benefits:['தினமும் இலவச சத்துணவு பொட்டலம்','இரும்பு மற்றும் ஃபோலிக் அமிலம் மாத்திரை','எடை கண்காணிப்பு & சுகாதார ஆலோசனை','தடுப்பூசி சேவை'],
-    who:'6 மாதம் கர்ப்பமான அனைத்து பெண்களும்.',
-    how:'அருகில் உள்ள Anganwadi மையத்தில் பதிவு செய்யவும். இலவசம்!',
-    link:''
+    id: 's2', type: 'central', cat: ['nutrition'],
+    em: '🍱', col: '#14B8A6',
+    name: 'ICDS — Anganwadi Nutrition Programme',
+    tamil: 'ஒருங்கிணைந்த குழந்தை வளர்ச்சி திட்டம் (ICDS)',
+    badge: '🍱 இலவச ஊட்டச்சத்து',
+    desc: 'Anganwadi மையம் மூலம் கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு இலவச சத்துணவு வழங்கப்படுகிறது.',
+    benefits: ['தினமும் இலவச சத்துணவு பொட்டலம்', 'இரும்பு மற்றும் ஃபோலிக் அமிலம் மாத்திரை', 'எடை கண்காணிப்பு & சுகாதார ஆலோசனை', 'தடுப்பூசி சேவை'],
+    who: '6 மாதம் கர்ப்பமான அனைத்து பெண்களும்.',
+    how: 'அருகில் உள்ள Anganwadi மையத்தில் பதிவு செய்யவும். இலவசம்!',
+    link: ''
   },
   {
-    id:'s3', type:'state', cat:['cash'],
-    em:'🌸', col:'#f5a623',
-    name:'Dr. Muthulakshmi Reddy Maternity Benefit Scheme',
-    tamil:'டாக்டர் முத்துலக்ஷ்மி ரெட்டி மகப்பேறு உதவித் திட்டம்',
-    badge:'💰 Rs.18,000 பண உதவி',
-    desc:'தமிழ்நாடு அரசு BPL கர்ப்பிணி தாய்மார்களுக்கு Rs.18,000 வரை நிதி உதவி வழங்குகிறது.',
-    benefits:['Rs.4,000 — கர்ப்பம் 8-வது மாதத்தில்','Rs.6,000 — பிரசவத்திற்கு பிறகு (பெண் குழந்தை Rs.8,000)','Rs.4,000 — குழந்தைக்கு 3 மாதத்தில்','Rs.4,000 — குழந்தைக்கு 1 வயதில் (பெண் குழந்தை Rs.6,000)'],
-    who:'BPL குடும்ப பெண்கள், வருமான சான்றிதழ் தேவை. அரசு மருத்துவமனையில் பிரசவம் வேண்டும்.',
-    how:'அருகில் உள்ள Government Hospital / PHC-ல் விண்ணப்பிக்கவும்.',
-    link:''
+    id: 's3', type: 'state', cat: ['cash'],
+    em: '🌸', col: '#f5a623',
+    name: 'Dr. Muthulakshmi Reddy Maternity Benefit Scheme',
+    tamil: 'டாக்டர் முத்துலக்ஷ்மி ரெட்டி மகப்பேறு உதவித் திட்டம்',
+    badge: '💰 Rs.18,000 பண உதவி',
+    desc: 'தமிழ்நாடு அரசு BPL கர்ப்பிணி தாய்மார்களுக்கு Rs.18,000 வரை நிதி உதவி வழங்குகிறது.',
+    benefits: ['Rs.4,000 — கர்ப்பம் 8-வது மாதத்தில்', 'Rs.6,000 — பிரசவத்திற்கு பிறகு (பெண் குழந்தை Rs.8,000)', 'Rs.4,000 — குழந்தைக்கு 3 மாதத்தில்', 'Rs.4,000 — குழந்தைக்கு 1 வயதில் (பெண் குழந்தை Rs.6,000)'],
+    who: 'BPL குடும்ப பெண்கள், வருமான சான்றிதழ் தேவை. அரசு மருத்துவமனையில் பிரசவம் வேண்டும்.',
+    how: 'அருகில் உள்ள Government Hospital / PHC-ல் விண்ணப்பிக்கவும்.',
+    link: ''
   },
   {
-    id:'s4', type:'state', cat:['nutrition','cash'],
-    em:'🥛', col:'#FF85A1',
-    name:'Amma Baby Care Kit',
-    tamil:'அம்மா குழந்தை பராமரிப்பு கிட்',
-    badge:'🎁 இலவச Baby Kit',
-    desc:'தமிழ்நாடு அரசு அரசு மருத்துவமனைகளில் பிரசவிக்கும் தாய்மார்களுக்கு இலவச Baby Kit வழங்குகிறது.',
-    benefits:['குழந்தைக்கு ஆடைகள், போர்வை','தாய்க்கு சேலை & நைட்டி','Baby oil, soap, powder','தொட்டில் & அத்தியாவசிய பொருட்கள்'],
-    who:'அரசு மருத்துவமனையில் பிரசவிக்கும் அனைத்து தாய்மார்களும்.',
-    how:'அரசு மருத்துவமனையில் பிரசவிக்கும்போது தானாக வழங்கப்படும்.',
-    link:''
+    id: 's4', type: 'state', cat: ['nutrition', 'cash'],
+    em: '🥛', col: '#FF85A1',
+    name: 'Amma Baby Care Kit',
+    tamil: 'அம்மா குழந்தை பராமரிப்பு கிட்',
+    badge: '🎁 இலவச Baby Kit',
+    desc: 'தமிழ்நாடு அரசு அரசு மருத்துவமனைகளில் பிரசவிக்கும் தாய்மார்களுக்கு இலவச Baby Kit வழங்குகிறது.',
+    benefits: ['குழந்தைக்கு ஆடைகள், போர்வை', 'தாய்க்கு சேலை & நைட்டி', 'Baby oil, soap, powder', 'தொட்டில் & அத்தியாவசிய பொருட்கள்'],
+    who: 'அரசு மருத்துவமனையில் பிரசவிக்கும் அனைத்து தாய்மார்களும்.',
+    how: 'அரசு மருத்துவமனையில் பிரசவிக்கும்போது தானாக வழங்கப்படும்.',
+    link: ''
   },
   {
-    id:'s5', type:'central', cat:['nutrition'],
-    em:'🏥', col:'#14B8A6',
-    name:'Janani Suraksha Yojana (JSY)',
-    tamil:'ஜனனி சுரக்ஷா யோஜனா (JSY)',
-    badge:'💰 Rs.1,400 பிரசவ உதவி',
-    desc:'BPL / SC / ST கர்ப்பிணிகளுக்கு அரசு மருத்துவமனையில் பிரசவிக்க ஊக்குவிக்கும் மத்திய திட்டம்.',
-    benefits:['நகர்ப்புறம்: Rs.1,000 பண உதவி','கிராமப்புறம்: Rs.1,400 பண உதவி','ASHA worker Rs.600 (Rural) ஊக்கத்தொகை','இலவச மருத்துவமனை பிரசவம்'],
-    who:'BPL பெண்கள், SC/ST தாய்மார்கள். அரசு மருத்துவமனையில் பிரசவம் கட்டாயம்.',
-    how:'அருகில் உள்ள ANM / ASHA worker-இடம் கேளுங்கள். BPL card, Aadhar தேவை.',
-    link:''
+    id: 's5', type: 'central', cat: ['nutrition'],
+    em: '🏥', col: '#14B8A6',
+    name: 'Janani Suraksha Yojana (JSY)',
+    tamil: 'ஜனனி சுரக்ஷா யோஜனா (JSY)',
+    badge: '💰 Rs.1,400 பிரசவ உதவி',
+    desc: 'BPL / SC / ST கர்ப்பிணிகளுக்கு அரசு மருத்துவமனையில் பிரசவிக்க ஊக்குவிக்கும் மத்திய திட்டம்.',
+    benefits: ['நகர்ப்புறம்: Rs.1,000 பண உதவி', 'கிராமப்புறம்: Rs.1,400 பண உதவி', 'ASHA worker Rs.600 (Rural) ஊக்கத்தொகை', 'இலவச மருத்துவமனை பிரசவம்'],
+    who: 'BPL பெண்கள், SC/ST தாய்மார்கள். அரசு மருத்துவமனையில் பிரசவம் கட்டாயம்.',
+    how: 'அருகில் உள்ள ANM / ASHA worker-இடம் கேளுங்கள். BPL card, Aadhar தேவை.',
+    link: ''
   },
   {
-    id:'s6', type:'state', cat:['cash'],
-    em:'👩‍⚕️', col:'#ff6b8a',
-    name:'Tamil Nadu Maternity Leave Protection',
-    tamil:'தமிழ்நாடு மகப்பேறு விடுப்பு சட்டம்',
-    badge:'📋 26 வார முழு விடுப்பு',
-    desc:'தமிழ்நாடு பெண் தொழிலாளர்களுக்கு 26 வாரம் முழு ஊதியத்துடன் மகப்பேறு விடுப்பு வழங்குகிறது.',
-    benefits:['26 வார முழு ஊதிய விடுப்பு','மூன்றாம் குழந்தைக்கு 12 வார விடுப்பு','தத்தெடுப்பு — 12 வார விடுப்பு','Miscarriage — 6 வார விடுப்பு'],
-    who:'அமைவு தொழிலாளர், கட்டமைப்புத் துறை பெண்கள்.',
-    how:'பணியிடத்தில் HR மேலாளரிடம் கேளுங்கள். ESI / Provident Fund பதிவு தேவை.',
-    link:''
+    id: 's6', type: 'state', cat: ['cash'],
+    em: '👩‍⚕️', col: '#ff6b8a',
+    name: 'Tamil Nadu Maternity Leave Protection',
+    tamil: 'தமிழ்நாடு மகப்பேறு விடுப்பு சட்டம்',
+    badge: '📋 26 வார முழு விடுப்பு',
+    desc: 'தமிழ்நாடு பெண் தொழிலாளர்களுக்கு 26 வாரம் முழு ஊதியத்துடன் மகப்பேறு விடுப்பு வழங்குகிறது.',
+    benefits: ['26 வார முழு ஊதிய விடுப்பு', 'மூன்றாம் குழந்தைக்கு 12 வார விடுப்பு', 'தத்தெடுப்பு — 12 வார விடுப்பு', 'Miscarriage — 6 வார விடுப்பு'],
+    who: 'அமைவு தொழிலாளர், கட்டமைப்புத் துறை பெண்கள்.',
+    how: 'பணியிடத்தில் HR மேலாளரிடம் கேளுங்கள். ESI / Provident Fund பதிவு தேவை.',
+    link: ''
   },
   {
-    id:'s7', type:'central', cat:['nutrition'],
-    em:'🤱', col:'#34d399',
-    name:'Pradhan Mantri Surakshit Matritva Abhiyan (PMSMA)',
-    tamil:'பிரதம மந்திரி சுரக்ஷித் மாத்ரித்வா அபியான்',
-    badge:'🩺 இலவச Antenatal Check-up',
-    desc:'ஒவ்வொரு மாதமும் 9-ம் தேதி இலவச antenatal check-up — Blood test, Ultrasound, BP, Weight அனைத்தும் இலவசம்.',
-    benefits:['Blood test — Hb, Blood Group, HIV, Syphilis','Ultrasound scan — இலவசம்','BP & Weight check','Iron / Calcium மாத்திரை வழங்கல்'],
-    who:'அனைத்து கர்ப்பிணி பெண்களும் — BPL / APL பேதமில்லை.',
-    how:'அருகில் உள்ள PHC / District Hospital-ல் ஒவ்வொரு மாதம் 9-ம் தேதி செல்லுங்கள்.',
-    link:''
+    id: 's7', type: 'central', cat: ['nutrition'],
+    em: '🤱', col: '#34d399',
+    name: 'Pradhan Mantri Surakshit Matritva Abhiyan (PMSMA)',
+    tamil: 'பிரதம மந்திரி சுரக்ஷித் மாத்ரித்வா அபியான்',
+    badge: '🩺 இலவச Antenatal Check-up',
+    desc: 'ஒவ்வொரு மாதமும் 9-ம் தேதி இலவச antenatal check-up — Blood test, Ultrasound, BP, Weight அனைத்தும் இலவசம்.',
+    benefits: ['Blood test — Hb, Blood Group, HIV, Syphilis', 'Ultrasound scan — இலவசம்', 'BP & Weight check', 'Iron / Calcium மாத்திரை வழங்கல்'],
+    who: 'அனைத்து கர்ப்பிணி பெண்களும் — BPL / APL பேதமில்லை.',
+    how: 'அருகில் உள்ள PHC / District Hospital-ல் ஒவ்வொரு மாதம் 9-ம் தேதி செல்லுங்கள்.',
+    link: ''
   },
   {
-    id:'s8', type:'state', cat:['cash','nutrition'],
-    em:'🏫', col:'#f5a623',
-    name:'Kalaignar Magalir Urimai Thittam',
-    tamil:'கலைஞர் மகளிர் உரிமை திட்டம்',
-    badge:'💰 Rs.1,000 / மாதம்',
-    desc:'தமிழ்நாடு அரசு BPL குடும்பத்தில் உள்ள பெண்களுக்கு மாதம் Rs.1,000 நிதி உதவி வழங்குகிறது.',
-    benefits:['மாதம் Rs.1,000 நேரடி வங்கி கணக்கில்','ஆண்டுக்கு Rs.12,000','BPL ration card உள்ள அனைத்து பெண்களுக்கும்'],
-    who:'21 வயது மேல் உள்ள BPL பெண்கள். ration card, Aadhar தேவை.',
-    how:'அருகில் உள்ள Ration Shop / Village Administrative Office-ல் பதிவு செய்யவும்.',
-    link:''
+    id: 's8', type: 'state', cat: ['cash', 'nutrition'],
+    em: '🏫', col: '#f5a623',
+    name: 'Kalaignar Magalir Urimai Thittam',
+    tamil: 'கலைஞர் மகளிர் உரிமை திட்டம்',
+    badge: '💰 Rs.1,000 / மாதம்',
+    desc: 'தமிழ்நாடு அரசு BPL குடும்பத்தில் உள்ள பெண்களுக்கு மாதம் Rs.1,000 நிதி உதவி வழங்குகிறது.',
+    benefits: ['மாதம் Rs.1,000 நேரடி வங்கி கணக்கில்', 'ஆண்டுக்கு Rs.12,000', 'BPL ration card உள்ள அனைத்து பெண்களுக்கும்'],
+    who: '21 வயது மேல் உள்ள BPL பெண்கள். ration card, Aadhar தேவை.',
+    how: 'அருகில் உள்ள Ration Shop / Village Administrative Office-ல் பதிவு செய்யவும்.',
+    link: ''
   },
 ];
 
@@ -454,7 +473,7 @@ function remVoice() {
   const btn = document.getElementById('rem-mic-btn');
   const inp = document.getElementById('rem-name');
   if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-    toast('Voice support இல்லை — type செய்யுங்கள்'); return;
+     return;
   }
   navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ audio: true })
     .then(() => {
@@ -465,12 +484,12 @@ function remVoice() {
       rec.start();
       rec.onresult = e => {
         inp.value = e.results[0][0].transcript;
-        toast('✅ ' + inp.value);
+
       };
-      rec.onerror = () => { toast('Mic கிடைக்கவில்லை'); };
+      rec.onerror = () => { };
       rec.onend = () => { btn.textContent = '🎤'; btn.style.borderColor = ''; btn.style.color = ''; };
     })
-    .catch(() => toast('Microphone Allow செய்யுங்கள்'));
+    .catch(() => {});
 }
 function selIco(el, ico) {
   document.querySelectorAll('.rem-ico-opt').forEach(x => x.classList.remove('selected'));
@@ -479,7 +498,7 @@ function selIco(el, ico) {
 function saveNewRem() {
   const name = document.getElementById('rem-name').value.trim();
   const time = document.getElementById('rem-time').value;
-  if (!name) { toast('⚠️ நினைவூட்டல் பெயர் போடுங்கள்!'); return; }
+  if (!name) { return; }
   const rem = {
     ic: selRemIco,
     bg: 'rgba(255,107,138,0.1)',
@@ -493,13 +512,13 @@ function saveNewRem() {
   localStorage.setItem('amma_rems', JSON.stringify(customRems));
   closeAddRem();
   renderRem();
-  toast('✅ நினைவூட்டல் சேர்க்கப்பட்டது!');
+
 }
 function delRem(idx) {
   customRems.splice(idx, 1);
   localStorage.setItem('amma_rems', JSON.stringify(customRems));
   renderRem();
-  toast(' நினைவூட்டல் நீக்கப்பட்டது');
+
 }
 
 /* RENDER */
@@ -520,7 +539,7 @@ function renderRem() {
 function togR(i) {
   document.getElementById('ri' + i).classList.toggle('done');
   const b = document.getElementById('rc' + i); b.classList.toggle('done');
-  toast(b.classList.contains('done') ? '✅ முடிந்தது!' : '↩ மீண்டும்');
+
 }
 function renderPersonalizedDiet() {
   if (!user || !user.weight || !user.height) {
@@ -614,7 +633,7 @@ function addF(ty) {
   document.getElementById('ib').style.width = ip + '%'; document.getElementById('ip').textContent = ip + '%';
   document.getElementById('cb').style.width = cp + '%'; document.getElementById('cp').textContent = cp + '%';
   document.getElementById('pb').style.width = pp + '%'; document.getElementById('pp').textContent = pp + '%';
-  toast('✅ உணவு சேர்க்கப்பட்டது!');
+
 }
 function fFood(t, el) { document.querySelectorAll('.ftg').forEach(x => x.classList.remove('active')); el.classList.add('active'); renderFood(t); }
 let playingIdx = null;
@@ -640,7 +659,7 @@ function renderEdu() {
 }
 
 async function playEduAudio(idx) {
-  if (!('speechSynthesis' in window)) { toast('Audio support இல்லை'); return; }
+  if (!('speechSynthesis' in window)) { return; }
 
   // "Prime the pump" - wake up audio engine for mobile
   try {
@@ -653,7 +672,7 @@ async function playEduAudio(idx) {
     window.speechSynthesis.cancel();
     playingIdx = null;
     renderEdu();
-    toast('⏹ ஒலி நிறுத்தப்பட்டது');
+
     return;
   }
 
@@ -683,7 +702,7 @@ async function playEduAudio(idx) {
     if (!taVoice) taVoice = voices.find(v => v.lang.startsWith('ta'));
 
     if (taVoice) u.voice = taVoice;
-    else if (currentSection === 0) toast('⚠️ Tamil voice கிடைக்கவில்லை. Phone settings-ல் தமிழ் TTS-ஐ கிளிக் செய்யவும்.');
+
 
     u.lang = 'ta-IN'; u.rate = .85; u.pitch = 1.05;
 
@@ -696,7 +715,7 @@ async function playEduAudio(idx) {
       console.error("Speech error:", err);
       playingIdx = null;
       renderEdu();
-      if (err.error === 'not-allowed') toast('⚠️ Permission தேவை — ஒருமுறை திரையில் தொடவும்');
+
     };
 
     window.speechSynthesis.speak(u);
@@ -706,7 +725,7 @@ async function playEduAudio(idx) {
   setTimeout(() => {
     speakNext();
     e.p = 100; e.done = true;
-    toast('🔊 விளக்கம் ஒலிக்கிறது...');
+
   }, 150);
 }
 function buildWkGrid(tri) {
@@ -755,9 +774,9 @@ function switchTlView(view) {
 
 /* JOURNEY TIMELINE DATA & RENDER */
 const journeyMilestones = [
-  { week: 1,  tri: 1, e: '🌱', t: 'கரு உருவாகிறது', en: 'Conception', tip: 'ஃபோலிக் அமிலம் ஆரம்பியுங்கள்.' },
-  { week: 4,  tri: 1, e: '❤️', t: 'இதயம் துடிக்கிறது', en: 'Heart Beating', tip: 'முதல் antenatal check-up திட்டமிடுங்கள்.' },
-  { week: 8,  tri: 1, e: '🤲', t: 'விரல்கள் உருவாகின்றன', en: 'Fingers Forming', tip: 'குமட்டல் இயல்பானது — இஞ்சி டீ குடிக்கலாம்.' },
+  { week: 1, tri: 1, e: '🌱', t: 'கரு உருவாகிறது', en: 'Conception', tip: 'ஃபோலிக் அமிலம் ஆரம்பியுங்கள்.' },
+  { week: 4, tri: 1, e: '❤️', t: 'இதயம் துடிக்கிறது', en: 'Heart Beating', tip: 'முதல் antenatal check-up திட்டமிடுங்கள்.' },
+  { week: 8, tri: 1, e: '🤲', t: 'விரல்கள் உருவாகின்றன', en: 'Fingers Forming', tip: 'குமட்டல் இயல்பானது — இஞ்சி டீ குடிக்கலாம்.' },
   { week: 12, tri: 1, e: '🍋', t: 'முதல் trimester முடிந்தது!', en: '1st Trimester Complete', tip: 'Nuchal scan செய்யுங்கள்.' },
   { week: 16, tri: 2, e: '🥑', t: 'குழந்தை அசைகிறது!', en: 'Baby Moving', tip: 'Iron tablet தினமும் மறக்காதீர்கள்.' },
   { week: 20, tri: 2, e: '🍌', t: 'பாதி பயணம் முடிந்தது!', en: 'Halfway There!', tip: 'Anomaly scan செய்யுங்கள்.' },
@@ -789,7 +808,7 @@ function renderJourney() {
     }
 
     const isPast = m.week < uw;
-    const isNow  = m.week === uw || (idx < journeyMilestones.length - 1 && uw > m.week && uw < journeyMilestones[idx + 1].week);
+    const isNow = m.week === uw || (idx < journeyMilestones.length - 1 && uw > m.week && uw < journeyMilestones[idx + 1].week);
     const isFuture = !isPast && !isNow;
 
     const stateClass = isPast ? 'past' : isNow ? 'now' : 'future';
@@ -832,13 +851,13 @@ function goTo(p) {
 }
 
 /* UTILS */
-function toast(m, d = 2800) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), d); }
+
 
 function speak(tx) {
-  if (!('speechSynthesis' in window)) { toast('⚠️ Audio support இல்லை'); return; }
+  if (!('speechSynthesis' in window)) { return; }
 
   // Visual advice as fallback (7 seconds display)
-  toast('🔊 ' + tx, 7000);
+
 
   // Stop previous and force engine to resume (fixes stuck engine)
   window.speechSynthesis.cancel();
@@ -865,8 +884,8 @@ function speak(tx) {
 
   u.onerror = (e) => {
     console.error("Speech Synthesis Error:", e);
-    if (e.error === 'not-allowed') toast('⚠️ ஆடியோவை அனுமதிக்க கிளிக் செய்யவும்');
-    else if (e.error === 'voice-unavailable') toast('⚠️ தமிழ் வாய்ஸ் என்ஜின் கிடைக்கவில்லை');
+    if (e.error === 'not-allowed') {}
+    else if (e.error === 'voice-unavailable') {}
   };
 }
 
@@ -945,7 +964,7 @@ async function getAddress(lat, lng) {
 function startTracking() {
   const btn = document.getElementById('track-btn');
   if (!navigator.geolocation) {
-    toast('⚠️ இந்த browser GPS ஆதரிக்கவில்லை'); return;
+    return;
   }
   if (watchId !== null) {
     stopTracking(); return;
@@ -977,7 +996,6 @@ function startTracking() {
       if (!currentAddr) getAddress(lat, lng);
     },
     err => {
-      toast('📍 இருப்பிடம் கிடைக்கவில்லை: ' + err.message);
       stopTracking();
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
@@ -1003,13 +1021,13 @@ function updateMap(lat, lng) {
 }
 
 function shareLocation() {
-  if (!liveCoords) { toast('⚠️ முதல் Track பண்ணுங்கள்!'); return; }
+  if (!liveCoords) { return; }
   const { lat, lng } = liveCoords;
   const mapsLink = `https://maps.google.com/?q=${lat},${lng}`;
   const msg = `📍 என் நேரடி இருப்பிடம்:\n${mapsLink}\n\nAmmA App மூலம் அனுப்பப்பட்டது 🌸`;
   window.open('https://wa.me/' + user.phone + '?text=' + encodeURIComponent(msg), '_blank');
   addLocHistory('📤', 'WhatsApp Location Shared', lat.toFixed(5) + ', ' + lng.toFixed(5));
-  toast('✅ இருப்பிடம் பகிரப்பட்டது!');
+
 }
 
 function locSOS() {
@@ -1083,7 +1101,7 @@ function openSOS() {
 function cancelSOS() {
   clearInterval(sosTimer);
   document.getElementById('sos-ov').classList.remove('open');
-  toast('SOS ரத்து செய்யப்பட்டது');
+
 }
 
 function fireSOS() {
@@ -1230,19 +1248,19 @@ async function sendChat() {
       if (!resFlash.ok || !data.candidates) throw new Error(data.error?.message || "Flash failed");
     } catch (e) {
       console.warn("Gemini 1.5 Flash failed, trying Pro fallback...", e);
-      
+
       // FOR v1 (PRO FALLBACK), we must merge system instruction into the FIRST USER message 
       // to avoid consecutive 'user' roles error.
       const modifiedHist = [...hist];
       if (modifiedHist.length > 0 && modifiedHist[0].role === 'user') {
         const firstMsg = modifiedHist[0].parts[0].text;
-        modifiedHist[0] = { 
-          role: 'user', 
-          parts: [{ text: `SYSTEM INSTRUCTION: ${currentSYS}\n\nUSER QUESTION: ${firstMsg}` }] 
+        modifiedHist[0] = {
+          role: 'user',
+          parts: [{ text: `SYSTEM INSTRUCTION: ${currentSYS}\n\nUSER QUESTION: ${firstMsg}` }]
         };
       }
 
-      const resPro = await fetch(`https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`, {
+      const resPro = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GEMINI_API_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1273,21 +1291,43 @@ async function sendChat() {
   } catch (e) {
     console.error('Fetch error:', e);
     rmTyping();
-    
-    // Detailed error toast for debugging
-    if (e.message.includes('API key not valid')) {
-      toast('⚠️ API Key செல்லாதது! (Invalid API Key)');
-    } else if (e.message.includes('quota')) {
-      toast('⚠️ API லிமிட் முடிந்தது! (Quota Exceeded)');
-    } else {
-      toast('⚠️ இணைய இணைப்பு அல்லது API பிழை! (Connection Error)');
-    }
+
+
 
     // FALLBACK TO DEMO MODE
     setTimeout(() => {
       const lowTxt = tx.toLowerCase();
       let dRes = DEMO_AI["default"];
-      for (let key in DEMO_AI) { if (lowTxt.includes(key)) { dRes = DEMO_AI[key]; break; } }
+
+      // Check for partial matches and related keywords
+      for (let key in DEMO_AI) {
+        if (key !== "default" && (lowTxt.includes(key) || key.includes(lowTxt.split(' ')[0]))) {
+          dRes = DEMO_AI[key];
+          break;
+        }
+      }
+
+      // Additional keyword matching for common terms
+      const keywords = {
+        "கர்ப்பம்": DEMO_AI["default"],
+        "குழந்தை": DEMO_AI["சத்த"],
+        "மருத்துவர்": DEMO_AI["மருத்துவர்"],
+        "உணவு": DEMO_AI["உணவு"],
+        "தண்ணீர்": DEMO_AI["தண்ணீர்"],
+        "பிரசவம்": DEMO_AI["பிரசவம்"],
+        "பால்": DEMO_AI["பால்"],
+        "எடை": DEMO_AI["உடல் எடை"],
+        "இரத்த": DEMO_AI["இரத்த அழுத்தம்"],
+        "நீரிழிவு": DEMO_AI["நீரிழிவு"]
+      };
+
+      for (let word in keywords) {
+        if (lowTxt.includes(word)) {
+          dRes = keywords[word];
+          break;
+        }
+      }
+
       addBot(`✨ AmmA AI (Demo Mode):\n${dRes}`);
     }, 800);
   }
@@ -1300,7 +1340,6 @@ function voiceChat() {
   const btn = document.getElementById('vcbtn'), inp = document.getElementById('cinp');
   if (vcOn) return;
   if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-    toast('உங்கள் browser voice-ஐ support செய்வதில்லை');
     return;
   }
   navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ audio: true })
@@ -1317,13 +1356,11 @@ function voiceChat() {
         sendChat();
       };
       rec.onerror = err => {
-        toast('Mic பிழை: ' + err.error);
         vcOn = false; btn.classList.remove('on'); btn.textContent = '🎤';
       };
       rec.onend = () => { vcOn = false; btn.classList.remove('on'); btn.textContent = '🎤'; };
     })
     .catch(() => {
-      toast('Microphone அனுமதி வேண்டும் — Browser-ல் Allow செய்யுங்கள்');
     });
 }
 
@@ -1336,10 +1373,10 @@ function handleLogin() {
   const height = document.getElementById('login-height').value.trim();
   const phone = document.getElementById('login-phone').value.trim();
 
-  if (!name) { toast('⚠️ பெயர் அவசியம்! Name is required'); return; }
-  if (!week || week < 1 || week > 40) { toast('⚠️ சரியான வாரத்தை தேர்வு செய்யுங்கள் (1-40)'); return; }
-  if (!age) { toast('⚠️ வயது அவசியம்! Age is required'); return; }
-  if (phone.length < 10) { toast('⚠️ SOS எண் சரியாக இல்லை!'); return; }
+  if (!name) { return; }
+  if (!week || week < 1 || week > 40) { return; }
+  if (!age) { return; }
+  if (phone.length < 10) { return; }
 
   user = {
     name: name,
@@ -1362,7 +1399,7 @@ function handleLogin() {
     lp.style.display = 'none';
     document.getElementById('app').style.display = 'block';
     updateApp();
-    toast('✅ பதிவு வெற்றிகரமாக முடிந்தது!');
+
   }, 600);
 }
 
