@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ta">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AmmA — அம்மா</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@300;400;600;700&family=Sora:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div id="splash">
+    <div class="sp-orb">🌸</div>
+    <div class="sp-title">AmmA</div>
+    <div class="sp-tamil">அம்மா</div>
+    <div class="sp-sub">Maternal Health Companion</div>
+    <div class="sp-bar">
+      <div class="sp-fill"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page">
+    <div class="login-card">
+      <div class="login-logo">🌸</div>
+      <div class="login-title">வணக்கம், அம்மா!</div>
+      <div class="login-sub">Welcome to AmmA. Let's set up your profile to personalize your journey.</div>
+      
+      <div class="l-field">
+        <label class="l-label">உங்கள் பெயர் (Your Name)</label>
+        <input type="text" class="l-input" id="login-name" placeholder="E.g. Lakshmi" autocomplete="off">
+      </div>
+      
+      <div class="l-field">
+        <label class="l-label">கர்ப்ப வாரம் (Pregnancy Week)</label>
+        <input type="number" class="l-input" id="login-week" placeholder="1 - 40" min="1" max="40">
+      </div>
+      
+      <div class="l-field">
+        <label class="l-label">குடும்ப உறுப்பினர் எண் (SOS Phone)</label>
+        <input type="tel" class="l-input" id="login-phone" placeholder="91XXXXXXXXXX" value="91">
+      </div>
+      
+      <button class="l-btn" onclick="handleLogin()">தொடங்குவோம் · Let's Start</button>
+    </div>
+  </div>
+
+  <div id="app">
+    <header class="hdr">
+      <div class="hdr-l">
+        <div class="hdr-logo">🌸</div>
+        <div class="hdr-name">AmmA</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="wk-pill" id="hdr-wk">வாரம் 24</div>
+        <div class="hdr-set" onclick="openSettings()">⚙️</div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-g" id="h-name">வணக்கம், லக்ஷ்மி! 🙏</div>
+        <div class="hero-e">Good morning, <span id="e-name">Lakshmi</span></div>
+        <div class="hero-wk">
+          <div class="hw-n" id="h-wk">24</div>
+          <div>
+            <div class="hw-l">Weeks Pregnant</div>
+            <div class="hw-d">Second Trimester · <span id="r-wk">16</span> weeks to go</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slabel">Features</div>
+      <div class="fgrid">
+        <div class="fc c1" onclick="goTo('reminders')">
+          <div class="fc-glow"></div>
+          <div class="fc-ico">💊</div>
+          <div class="fc-t">மருந்து நினைவூட்டல்</div>
+          <div class="fc-e">Reminders</div>
+        </div>
+        <div class="fc c2" onclick="goTo('nutrition')">
+          <div class="fc-glow"></div>
+          <div class="fc-ico">🥗</div>
+          <div class="fc-t">உணவு கண்காணிப்பு</div>
+          <div class="fc-e">Nutrition</div>
+        </div>
+        <div class="fc c3" onclick="goTo('timeline')">
+          <div class="fc-glow"></div>
+          <div class="fc-ico">🤱</div>
+          <div class="fc-t">கர்ப்ப காலம்</div>
+          <div class="fc-e">Timeline</div>
+        </div>
+        <div class="fc c4" onclick="goTo('education')">
+          <div class="fc-glow"></div>
+          <div class="fc-ico">📖</div>
+          <div class="fc-t">கற்றல் தொகுதி</div>
+          <div class="fc-e">Learn</div>
+        </div>
+        <div class="fc c5" style="grid-column:span 2;display:flex;align-items:center;gap:14px" onclick="goTo('chat')">
+          <div class="fc-glow"></div>
+          <div style="font-size:36px">🤖</div>
+          <div>
+            <div class="fc-t" style="font-size:14px">AI தமிழ் உதவியாளர்</div>
+            <div class="fc-e">Ask any doubt in Tamil · Powered by Gemini AI</div>
+          </div>
+        </div>
+      </div>
+      <div class="sos-c" onclick="openSOS()">
+        <div class="sos-ico">🚨</div>
+        <div>
+          <div class="sos-tt">SOS EMERGENCY</div>
+          <div class="sos-ta">அவசர உதவி · Tap to alert ASHA worker</div>
+        </div>
+        <div style="margin-left:auto;color:var(--red);font-size:20px">›</div>
+      </div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="page" id="page-reminders">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px">
+        <div class="slabel" style="margin-bottom:0">இன்றைய நினைவூட்டல்கள் · Today</div>
+        <button class="addb" onclick="openAddRem()" style="border-radius:14px;padding:9px 16px;font-size:13px">+
+          சேர்</button>
+      </div>
+      <div id="rem-list"></div>
+    </div>
+
+    <!-- ADD REMINDER OVERLAY -->
+    <div class="set-ov" id="add-rem-ov" style="justify-content:flex-start;padding-top:60px">
+      <div class="set-t">புதிய நினைவூட்டல் சேர்க்க</div>
+      <div class="set-f">
+        <label class="set-l">உங்கள் நினைவூட்டல் (Reminder Name)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" class="set-i" id="rem-name" placeholder="உதா. தைரின் குடிக்கவும்…" style="flex:1">
+          <button id="rem-mic-btn" onclick="remVoice()"
+            style="width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);color:var(--muted2);font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s">🎤</button>
+        </div>
+      </div>
+      <div class="set-f">
+        <label class="set-l">நேரம் (Time)</label>
+        <input type="time" class="set-i" id="rem-time">
+      </div>
+      <div class="set-f">
+        <label class="set-l">உருவம் தேர்வு (Icon)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+          <span class="rem-ico-opt selected" onclick="selIco(this,'\ud83d\udc8a')">💊</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\udd5b')">🥛</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udfc3\u200d\u2640\ufe0f')">🏃‍♀️</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83d\udca7')">💧</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udfe5')">🏥</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\uddd8\u200d\u2640\ufe0f')">🧘‍♀️</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\udd76')">🥶</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udf4e')">🍎</span>
+        </div>
+      </div>
+      <div class="set-btns">
+        <button class="set-b cancel" onclick="closeAddRem()">Cancel</button>
+        <button class="set-b save" onclick="saveNewRem()">சேமி்</button>
+      </div>
+    </div>
+
+    <!-- NUTRITION -->
+    <div class="page" id="page-nutrition">
+      <div class="nth">
+        <div class="nth-tt">இன்றைய ஊட்டச்சத்து</div>
+        <div class="br">
+          <div class="bm"><span class="bn">🩸 இரும்பு (Iron)</span><span id="ip"
+              style="font-weight:700;color:var(--rose)">45%</span></div>
+          <div class="bt">
+            <div class="bf" id="ib" style="width:45%;background:linear-gradient(90deg,var(--rose2),var(--rose))"></div>
+          </div>
+        </div>
+        <div class="br">
+          <div class="bm"><span class="bn">🦴 கால்சியம் (Calcium)</span><span id="cp"
+              style="font-weight:700;color:var(--blue)">62%</span></div>
+          <div class="bt">
+            <div class="bf" id="cb" style="width:62%;background:linear-gradient(90deg,#1a5fa8,var(--blue))"></div>
+          </div>
+        </div>
+        <div class="br">
+          <div class="bm"><span class="bn">💪 புரதம் (Protein)</span><span id="pp"
+              style="font-weight:700;color:var(--green)">38%</span></div>
+          <div class="bt">
+            <div class="bf" id="pb" style="width:38%;background:linear-gradient(90deg,#0d7a52,var(--green))"></div>
+          </div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="ftg active" onclick="fFood('all',this)">🌿 அனைத்தும்</div>
+        <div class="ftg" onclick="fFood('iron',this)">🩸 Iron</div>
+        <div class="ftg" onclick="fFood('calcium',this)">🦴 Calcium</div>
+        <div class="ftg" onclick="fFood('protein',this)">💪 Protein</div>
+      </div>
+      <div id="food-list"></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="page" id="page-timeline">
+      <div class="tlh">
+        <div class="tlb" id="tl-em">🌿</div>
+        <div class="tlw" id="tl-wk">Week 24</div>
+        <div class="tls" id="tl-sz">Baby is the size of an ear of corn</div>
+      </div>
+      <div class="trtabs">
+        <div class="tt active" onclick="selTri(1,this)">1st Tri<br><small>1–13</small></div>
+        <div class="tt" onclick="selTri(2,this)">2nd Tri<br><small>14–26</small></div>
+        <div class="tt" onclick="selTri(3,this)">3rd Tri<br><small>27–40</small></div>
+      </div>
+      <div class="wg" id="wg"></div>
+      <div class="wkd" id="wkd">
+        <div class="wkd-e" id="wkd-e">🌱</div>
+        <div class="wkd-t" id="wkd-t">வாரம் 24 — ஒரு சோளம் அளவு</div>
+        <div class="wkd-i" id="wkd-i">உங்கள் குழந்தையின் நுரையீரல் வளர்கின்றன. கண்கள் திறக்கத் தொடங்குகின்றன.</div>
+        <div class="wktip">
+          <div class="wktip-h">💡 இந்த வாரம் செய்யுங்கள்</div>
+          <div class="wktip-t" id="wkd-tip">தினமும் இரும்பு மாத்திரை எடுங்கள். கால் வீக்கம் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="page" id="page-education">
+      <div class="slabel" style="margin-bottom:13px">கர்ப்பம் பற்றி அறிவோம்</div>
+      <div id="edu-list"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="page" id="page-chat">
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="cmsg"></div>
+        <div class="chips-scroll" id="chips-scroll">
+          <div class="chips" id="chips">
+            <div class="chip" onclick="chipSend(this)">🤰 கர்ப்ப காலத்தில் வாந்தி ஏன் வருகிறது?</div>
+            <div class="chip" onclick="chipSend(this)">🍎 எந்த உணவு சாப்பிடலாம்?</div>
+            <div class="chip" onclick="chipSend(this)">👶 குழந்தை அசைவு தெரியவில்லை</div>
+            <div class="chip" onclick="chipSend(this)">💊 இரும்பு மாத்திரை எப்போது எடுக்க வேண்டும்?</div>
+            <div class="chip" onclick="chipSend(this)">🚶‍♀️ நடைப்பயிற்சி அவசியம் தானா?</div>
+          </div>
+        </div>
+        <div class="cir">
+          <button class="vcbtn" id="vcbtn" onclick="voiceChat()">🎤</button>
+          <textarea class="cinp" id="cinp" placeholder="தமிழில் கேளுங்கள்..." rows="1"
+            onkeydown="chatKey(event)"></textarea>
+          <button class="sbtn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOCATION PAGE -->
+    <div class="page" id="page-location">
+      <div class="slabel" style="margin-bottom:13px">📍 நேரடி இருப்பிடம் · Live Location</div>
+
+      <div class="loc-hero">
+        <div class="loc-status-row">
+          <div class="loc-dot off" id="loc-dot"></div>
+          <div class="loc-status-txt off" id="loc-status-txt">GPS இயக்கப்படவில்லை</div>
+        </div>
+        <div class="loc-coords" id="loc-coords">📌 Latitude: —<br>📌 Longitude: —<br>🎯 Accuracy: —<br>🕐 Updated: —</div>
+        <div id="loc-address" style="background:rgba(52, 211, 153, 0.1); border:1px solid rgba(52, 211, 153, 0.2); border-radius:12px; padding:12px 14px; font-size:13px; color:var(--green); margin-bottom:14px; display:none; line-height:1.6">
+          🏠 <b>முகவரி:</b> <span id="addr-txt">கண்டுபிடிக்கப்படுகிறது...</span>
+        </div>
+        <div class="map-frame" id="map-frame">
+          <div class="map-placeholder" id="map-ph">
+            <div style="font-size:44px">🗺️</div>
+            <div>இருப்பிடம் பெற "Track" அழுத்துங்கள்</div>
+          </div>
+        </div>
+        <div class="loc-btn-row">
+          <button class="loc-btn primary" id="track-btn" onclick="startTracking()">📍 Track செய்</button>
+          <button class="loc-btn danger" onclick="locSOS()">🚨 SOS அனுப்பு</button>
+        </div>
+      </div>
+
+      <div class="slabel">🕐 சமீபத்திய பகிர்வு</div>
+      <div id="loc-hist">
+        <div class="loc-hist-item">
+          <div class="loc-hist-ico">📎</div>
+          <div class="loc-hist-b">
+            <div class="loc-hist-t">இன்னும் பகிர்வு இல்லை</div>
+            <div class="loc-hist-s">SOS அல்லது Share மூலம் பகிரவும்</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="slabel">ℹ️ பாதுகாப்பு தகவல்</div>
+        <div style="background:var(--card);border:1px solid rgba(79,163,255,.15);border-radius:16px;padding:16px;font-size:13px;color:var(--muted2);line-height:2">
+          🔒 உங்கள் இருப்பிடம் மட்டும் WhatsApp-ல் பகிரப்படும்<br>
+          📱 SOS அனுப்பினால் குடும்பத்தினருக்கு Google Maps link போகும்<br>
+          🛡️ தரவு எங்கும் சேமிக்கப்படவில்லை — நேரடி பகிர்வு மட்டும்
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nb active" id="nb-home" onclick="goTo('home')"><span class="ni">🏠</span>முகப்பு</button>
+      <button class="nb" id="nb-reminders" onclick="goTo('reminders')"><span class="ni">💊</span>நினைவூட்டல்</button>
+      <button class="nb" id="nb-nutrition" onclick="goTo('nutrition')"><span class="ni">🥗</span>உணவு</button>
+      <button class="nb" id="nb-location" onclick="goTo('location')"><span class="ni">📍</span>இருப்பிடம்</button>
+      <button class="nb" id="nb-chat" onclick="goTo('chat')"><span class="ni">🤖</span>AI உதவி</button>
+    </nav>
+  </div>
+
+  <!-- SOS OVERLAY -->
+  <div class="ov" id="sos-ov" style="justify-content:flex-start;padding-top:40px;overflow-y:auto">
+    <div id="sos-countdown-panel" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px">
+      <div class="sos-countdown-ring active" id="sos-ring">
+        <div class="sos-cd-num" id="sos-cd-num">5</div>
+        <div class="sos-cd-lbl">seconds</div>
+      </div>
+      <div class="sos-ot">SOS EMERGENCY</div>
+      <div class="sos-otr" style="text-align:center;margin-top:6px" id="sos-phase-txt">5 வினாடிகளில் SOS அனுப்பப்படும்...</div>
+      <div class="sos-loc-mini" id="sos-loc-mini">
+        📍 இருப்பிடம்: <span id="sos-loc-disp">கண்டுபிடிக்கப்படுகிறது...</span><br>
+        👤 பெயர்: <span id="sos-name-disp">—</span><br>
+        🤰 கர்ப்ப வாரம்: <span id="sos-week-disp">—</span>
+      </div>
+      <div style="display:flex;gap:10px;width:100%;max-width:300px">
+        <button class="sos-cancel-btn" style="flex:1" onclick="cancelSOS()">❌ ரத்து செய்</button>
+        <button class="sos-fire-btn" style="flex:1" onclick="fireSOS()">🚨 இப்போதே</button>
+      </div>
+    </div>
+
+    <div id="sos-sent-panel" class="sos-sent-panel" style="display:none;flex-direction:column;align-items:center;width:100%;max-width:360px">
+      <div style="font-size:60px;margin-bottom:10px">✅</div>
+      <div class="sos-ot" style="color:var(--green)">SENT!</div>
+      <div class="sos-otr" style="text-align:center;margin-top:5px">WhatsApp செய்தி அனுப்பப்பட்டது 🚑</div>
+      <div class="sos-map-mini" id="sos-map-mini" style="display:none">
+        <iframe id="sos-map-iframe" src="" allowfullscreen loading="lazy"></iframe>
+      </div>
+      <div class="sos-sb" id="sos-sent-info">
+        📱 &nbsp;<span id="sos-fam">Family Contact</span> — WhatsApp Triggered<br>
+        📍 &nbsp;<span id="sos-coord-sent">இருப்பிடம் சேர்க்கப்பட்டது</span><br>
+        🚑 &nbsp;உதவி வருகிறது! பயப்படாதீர்கள்!
+      </div>
+      <button class="soscl" onclick="closeSOS()">நன்றி · Close</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="set-ov" id="set-ov">
+    <div class="set-t">Profile Settings</div>
+    <div class="set-f">
+      <label class="set-l">உங்கள் பெயர் (Your Name)</label>
+      <input type="text" class="set-i" id="si-name" placeholder="உதாரணம்: லக்ஷ்மி">
+    </div>
+    <div class="set-f">
+      <label class="set-l">கர்ப்ப காலம் (Current Week)</label>
+      <input type="number" class="set-i" id="si-week" placeholder="1 - 40">
+    </div>
+    <div class="set-f">
+      <label class="set-l">குடும்ப உறுப்பினர் WhatsApp (SOS Contact)</label>
+      <input type="tel" class="set-i" id="si-phone" placeholder="91XXXXXXXXXX">
+    </div>
+    <div class="set-btns">
+      <button class="set-b cancel" onclick="closeSettings()">Cancel</button>
+      <button class="set-b save" onclick="saveSettings()">Save Details</button>
+    </div>
+    <div style="margin-top:20px; text-align:center">
+      <button onclick="handleLogout()" style="background:none; border:none; color:var(--red); font-size:12px; font-weight:700; cursor:pointer; text-decoration:underline">⚠️ Reset Profile (Logout)</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
