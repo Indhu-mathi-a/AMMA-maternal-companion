@@ -14,7 +14,9 @@
 <body>
 
   <div id="splash">
-    <div class="sp-orb">🌸</div>
+    <div class="sp-orb">
+      <img src="assets/logo.png" alt="AmmA Logo" style="width:100%;height:100%;object-fit:contain">
+    </div>
     <div class="sp-title">AmmA</div>
     <div class="sp-tamil">அம்மா</div>
     <div class="sp-sub">Maternal Health Companion</div>
@@ -28,7 +30,9 @@
   <!-- LOGIN PAGE -->
   <div id="login-page">
     <div class="login-card">
-      <div class="login-logo">🌸</div>
+      <div class="login-logo">
+        <img src="assets/logo.png" alt="AmmA Logo" style="width:100%;height:100%;object-fit:contain">
+      </div>
       <div class="login-title">வணக்கம், அம்மா!</div>
       <div class="login-sub">Welcome to AmmA. Let's set up your profile to personalize your journey.</div>
       
@@ -43,6 +47,22 @@
       </div>
       
       <div class="l-field">
+        <label class="l-label">உங்கள் வயது (Your Age)</label>
+        <input type="number" class="l-input" id="login-age" placeholder="E.g. 25" min="15" max="50">
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="l-field">
+          <label class="l-label">எடை (Weight - kg)</label>
+          <input type="number" class="l-input" id="login-weight" placeholder="E.g. 60" step="0.1">
+        </div>
+        <div class="l-field">
+          <label class="l-label">உயரம் (Height - cm)</label>
+          <input type="number" class="l-input" id="login-height" placeholder="E.g. 155">
+        </div>
+      </div>
+      
+      <div class="l-field" style="margin-top: 14px;">
         <label class="l-label">குடும்ப உறுப்பினர் எண் (SOS Phone)</label>
         <input type="tel" class="l-input" id="login-phone" placeholder="91XXXXXXXXXX" value="91">
       </div>
@@ -54,7 +74,9 @@
   <div id="app">
     <header class="hdr">
       <div class="hdr-l">
-        <div class="hdr-logo">🌸</div>
+        <div class="hdr-logo">
+          <img src="assets/logo.png" alt="AmmA Logo" style="width:100%;height:100%;object-fit:contain">
+        </div>
         <div class="hdr-name">AmmA</div>
       </div>
       <div style="display:flex;align-items:center;gap:12px">
@@ -81,8 +103,8 @@
       <div class="fgrid">
         <div class="fc c1" onclick="goTo('reminders')">
           <div class="fc-glow"></div>
-          <div class="fc-ico">💊</div>
-          <div class="fc-t">மருந்து நினைவூட்டல்</div>
+          <div class="fc-ico">🔔</div>
+          <div class="fc-t">நினைவூட்டல்கள்</div>
           <div class="fc-e">Reminders</div>
         </div>
         <div class="fc c2" onclick="goTo('nutrition')">
@@ -103,22 +125,33 @@
           <div class="fc-t">கற்றல் தொகுதி</div>
           <div class="fc-e">Learn</div>
         </div>
-        <div class="fc c5" style="grid-column:span 2;display:flex;align-items:center;gap:14px" onclick="goTo('chat')">
+        <div class="fc c5" onclick="goTo('schemes')">
           <div class="fc-glow"></div>
-          <div style="font-size:36px">🤖</div>
-          <div>
-            <div class="fc-t" style="font-size:14px">AI தமிழ் உதவியாளர்</div>
-            <div class="fc-e">Ask any doubt in Tamil · Powered by Gemini AI</div>
-          </div>
+          <div class="fc-ico">🏛️</div>
+          <div class="fc-t">அரசு திட்டங்கள்</div>
+          <div class="fc-e">Govt Schemes</div>
         </div>
-      </div>
+        <div class="fc" style="border-color:rgba(255,107,138,.2)" onclick="goTo('chat')">
+          <div class="fc-glow" style="background:var(--rose)"></div>
+          <div class="fc-ico">🤖</div>
+          <div class="fc-t">AI உதவியாளர்</div>
+          <div class="fc-e">AmmA AI</div>
+        </div>
+        </div>
+
       <div class="sos-c" onclick="openSOS()">
         <div class="sos-ico">🚨</div>
         <div>
           <div class="sos-tt">SOS EMERGENCY</div>
-          <div class="sos-ta">அவசர உதவி · Tap to alert ASHA worker</div>
+          <div class="sos-ta">அவசர உதவி · Tap to Alert</div>
         </div>
-        <div style="margin-left:auto;color:var(--red);font-size:20px">›</div>
+        <div style="margin-right:8px;color:rgba(255,107,138,0.5);font-size:20px">›</div>
+      </div>
+
+      <div onclick="openGuide()" style="margin-top:20px; text-align:center; padding:15px; background:rgba(20, 184, 166, 0.05); border:1px dashed var(--teal); border-radius:18px; cursor:pointer">
+        <div style="font-size:18px; margin-bottom:4px">✨</div>
+        <div style="font-size:13px; font-weight:800; color:var(--teal)">இந்த ஆப்-ஐ எப்படி பயன்படுத்துவது?</div>
+        <div style="font-size:11px; color:var(--muted2)">How to work this app • View Guide</div>
       </div>
     </div>
 
@@ -150,14 +183,15 @@
       <div class="set-f">
         <label class="set-l">உருவம் தேர்வு (Icon)</label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
-          <span class="rem-ico-opt selected" onclick="selIco(this,'\ud83d\udc8a')">💊</span>
-          <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\udd5b')">🥛</span>
+          <span class="rem-ico-opt selected" onclick="selIco(this,'🔔')">🔔</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'💊')">💊</span>
+          <span class="rem-ico-opt" onclick="selIco(this,'🍎')">🍎</span>
           <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udfc3\u200d\u2640\ufe0f')">🏃‍♀️</span>
           <span class="rem-ico-opt" onclick="selIco(this,'\ud83d\udca7')">💧</span>
           <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udfe5')">🏥</span>
           <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\uddd8\u200d\u2640\ufe0f')">🧘‍♀️</span>
           <span class="rem-ico-opt" onclick="selIco(this,'\ud83e\udd76')">🥶</span>
-          <span class="rem-ico-opt" onclick="selIco(this,'\ud83c\udf4e')">🍎</span>
+
         </div>
       </div>
       <div class="set-btns">
@@ -192,6 +226,8 @@
           </div>
         </div>
       </div>
+      <div id="diet-plan-container"></div>
+      
       <div class="frow">
         <div class="ftg active" onclick="fFood('all',this)">🌿 அனைத்தும்</div>
         <div class="ftg" onclick="fFood('iron',this)">🩸 Iron</div>
@@ -208,20 +244,35 @@
         <div class="tlw" id="tl-wk">Week 24</div>
         <div class="tls" id="tl-sz">Baby is the size of an ear of corn</div>
       </div>
-      <div class="trtabs">
-        <div class="tt active" onclick="selTri(1,this)">1st Tri<br><small>1–13</small></div>
-        <div class="tt" onclick="selTri(2,this)">2nd Tri<br><small>14–26</small></div>
-        <div class="tt" onclick="selTri(3,this)">3rd Tri<br><small>27–40</small></div>
+
+      <!-- VIEW TOGGLE -->
+      <div class="tl-toggle-wrap">
+        <button class="tl-toggle-btn active" id="tl-btn-grid" onclick="switchTlView('grid')">📅 Week Grid</button>
+        <button class="tl-toggle-btn" id="tl-btn-journey" onclick="switchTlView('journey')">🗺️ Journey</button>
       </div>
-      <div class="wg" id="wg"></div>
-      <div class="wkd" id="wkd">
-        <div class="wkd-e" id="wkd-e">🌱</div>
-        <div class="wkd-t" id="wkd-t">வாரம் 24 — ஒரு சோளம் அளவு</div>
-        <div class="wkd-i" id="wkd-i">உங்கள் குழந்தையின் நுரையீரல் வளர்கின்றன. கண்கள் திறக்கத் தொடங்குகின்றன.</div>
-        <div class="wktip">
-          <div class="wktip-h">💡 இந்த வாரம் செய்யுங்கள்</div>
-          <div class="wktip-t" id="wkd-tip">தினமும் இரும்பு மாத்திரை எடுங்கள். கால் வீக்கம் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.</div>
+
+      <!-- GRID VIEW -->
+      <div id="tl-grid-view">
+        <div class="trtabs">
+          <div class="tt active" onclick="selTri(1,this)">1st Tri<br><small>1–13</small></div>
+          <div class="tt" onclick="selTri(2,this)">2nd Tri<br><small>14–26</small></div>
+          <div class="tt" onclick="selTri(3,this)">3rd Tri<br><small>27–40</small></div>
         </div>
+        <div class="wg" id="wg"></div>
+        <div class="wkd" id="wkd">
+          <div class="wkd-e" id="wkd-e">🌱</div>
+          <div class="wkd-t" id="wkd-t">வாரம் 24 — ஒரு சோளம் அளவு</div>
+          <div class="wkd-i" id="wkd-i">உங்கள் குழந்தையின் நுரையீரல் வளர்கின்றன. கண்கள் திறக்கத் தொடங்குகின்றன.</div>
+          <div class="wktip">
+            <div class="wktip-h">💡 இந்த வாரம் செய்யுங்கள்</div>
+            <div class="wktip-t" id="wkd-tip">தினமும் இரும்பு மாத்திரை எடுங்கள். கால் வீக்கம் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOURNEY VIEW -->
+      <div id="tl-journey-view" style="display:none">
+        <div class="jrny-list" id="jrny-list"></div>
       </div>
     </div>
 
@@ -229,6 +280,36 @@
     <div class="page" id="page-education">
       <div class="slabel" style="margin-bottom:13px">கர்ப்பம் பற்றி அறிவோம்</div>
       <div id="edu-list"></div>
+    </div>
+
+    <!-- GOVT SCHEMES -->
+    <div class="page" id="page-schemes">
+      <div class="sch-hdr">
+        <div class="sch-hdr-ico">🏛️</div>
+        <div>
+          <div class="sch-hdr-t">அரசு மகப்பேறு திட்டங்கள்</div>
+          <div class="sch-hdr-s">Tamil Nadu &amp; Central Govt · 2024–25</div>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="sch-filter-row" id="sch-filter-row">
+        <div class="sch-ftag active" onclick="filterSchemes('all',this)">🌿 அனைத்தும்</div>
+        <div class="sch-ftag" onclick="filterSchemes('central',this)">🇮🇳 மத்திய</div>
+        <div class="sch-ftag" onclick="filterSchemes('state',this)">🏛️ மாநில</div>
+        <div class="sch-ftag" onclick="filterSchemes('nutrition',this)">🍱 ஊட்டச்சத்து</div>
+        <div class="sch-ftag" onclick="filterSchemes('cash',this)">💰 பணம்</div>
+      </div>
+
+      <div id="sch-list"></div>
+
+      <div class="sch-helpline">
+        <div class="sch-hl-t">📞 உதவி எண்கள்</div>
+        <div class="sch-hl-row"><span>🏥 PHC / ஆரம்ப சுகாதார நிலையம்</span><a href="tel:104" class="sch-call">📲 104</a></div>
+        <div class="sch-hl-row"><span>🚑 அவசர சுகாதார உதவி</span><a href="tel:108" class="sch-call">📲 108</a></div>
+        <div class="sch-hl-row"><span>👩‍⚕️ Women Helpline</span><a href="tel:181" class="sch-call">📲 181</a></div>
+        <div class="sch-hl-row"><span>🌸 Child / Mother helpline</span><a href="tel:1098" class="sch-call">📲 1098</a></div>
+      </div>
     </div>
 
     <!-- CHAT -->
@@ -301,9 +382,9 @@
 
     <nav class="nav">
       <button class="nb active" id="nb-home" onclick="goTo('home')"><span class="ni">🏠</span>முகப்பு</button>
-      <button class="nb" id="nb-reminders" onclick="goTo('reminders')"><span class="ni">💊</span>நினைவூட்டல்</button>
+      <button class="nb" id="nb-reminders" onclick="goTo('reminders')"><span class="ni">🔔</span>நினைவூட்டல்கள்</button>
       <button class="nb" id="nb-nutrition" onclick="goTo('nutrition')"><span class="ni">🥗</span>உணவு</button>
-      <button class="nb" id="nb-location" onclick="goTo('location')"><span class="ni">📍</span>இருப்பிடம்</button>
+      <button class="nb" id="nb-schemes" onclick="goTo('schemes')"><span class="ni">🏛️</span>திட்டங்கள்</button>
       <button class="nb" id="nb-chat" onclick="goTo('chat')"><span class="ni">🤖</span>AI உதவி</button>
     </nav>
   </div>
@@ -320,7 +401,8 @@
       <div class="sos-loc-mini" id="sos-loc-mini">
         📍 இருப்பிடம்: <span id="sos-loc-disp">கண்டுபிடிக்கப்படுகிறது...</span><br>
         👤 பெயர்: <span id="sos-name-disp">—</span><br>
-        🤰 கர்ப்ப வாரம்: <span id="sos-week-disp">—</span>
+        🤰 கர்ப்ப வாரம்: <span id="sos-week-disp">—</span><br>
+        📅 வயது: <span id="sos-age-disp">—</span> | ⚖️ எடை: <span id="sos-weight-disp">—</span> kg
       </div>
       <div style="display:flex;gap:10px;width:100%;max-width:300px">
         <button class="sos-cancel-btn" style="flex:1" onclick="cancelSOS()">❌ ரத்து செய்</button>
@@ -356,6 +438,20 @@
       <input type="number" class="set-i" id="si-week" placeholder="1 - 40">
     </div>
     <div class="set-f">
+      <label class="set-l">உங்கள் வயது (Age)</label>
+      <input type="number" class="set-i" id="si-age" placeholder="E.g. 25">
+    </div>
+    <div style="display:flex; gap:10px; width:100%; max-width:320px">
+      <div class="set-f" style="flex:1">
+        <label class="set-l">எடை (Weight kg)</label>
+        <input type="number" class="set-i" id="si-weight" placeholder="kg">
+      </div>
+      <div class="set-f" style="flex:1">
+        <label class="set-l">உயரம் (Height cm)</label>
+        <input type="number" class="set-i" id="si-height" placeholder="cm">
+      </div>
+    </div>
+    <div class="set-f">
       <label class="set-l">குடும்ப உறுப்பினர் WhatsApp (SOS Contact)</label>
       <input type="tel" class="set-i" id="si-phone" placeholder="91XXXXXXXXXX">
     </div>
@@ -369,6 +465,64 @@
   </div>
 
   <script src="script.js"></script>
-</body>
+  <!-- GUIDE OVERLAY -->
+  <div class="set-ov" id="guide-ov" style="justify-content:flex-start;padding-top:25px;overflow-y:auto">
+    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:20px">
+      <div class="set-t" style="margin:0">AmmA கைப்பேசி வழிகாட்டி ✨</div>
+      <button class="set-close" onclick="closeGuide()">×</button>
+    </div>
+    
+    <div style="display:grid; grid-template-columns: 1fr; gap:12px; width:100%">
+      <div class="g-item" style="border-left: 5px solid #FF85A1; background: linear-gradient(to right, #fff, rgba(255,133,161,0.05))">
+        <div class="g-ico" style="background:rgba(255,133,161,0.15); color:#FF85A1">📈</div>
+        <div class="g-info">
+          <div class="g-t">கர்ப்பம் டிராக்கர்</div>
+          <div class="g-desc">குழந்தையின் வளர்ச்சியை முகப்பில் பார்க்கலாம்.</div>
+        </div>
+      </div>
+      
+      <div class="g-item" style="border-left: 5px solid #F43F5E; background: linear-gradient(to right, #fff, rgba(244,63,94,0.05))">
+        <div class="g-ico" style="background:rgba(244,63,94,0.15); color:#F43F5E">🤖</div>
+        <div class="g-info">
+          <div class="g-t">AmmA AI உதவியாளர்</div>
+          <div class="g-desc">எந்த கேள்விகளையும் தமிழிலேயே கேட்டு பதில் பெறுங்கள்.</div>
+        </div>
+      </div>
 
+      <div class="g-item" style="border-left: 5px solid #14B8A6; background: linear-gradient(to right, #fff, rgba(20,184,166,0.05))">
+        <div class="g-ico" style="background:rgba(20,184,166,0.15); color:#14B8A6">🥗</div>
+        <div class="g-info">
+          <div class="g-t">உணவு முறைகள்</div>
+          <div class="g-desc">உங்கள் எடைக்கு ஏற்ற ஆரோக்கியமான உணவு.</div>
+        </div>
+      </div>
+
+      <div class="g-item" style="border-left: 5px solid #F59E0B; background: linear-gradient(to right, #fff, rgba(245,158,11,0.05))">
+        <div class="g-ico" style="background:rgba(245,158,11,0.15); color:#F59E0B">🔔</div>
+        <div class="g-info">
+          <div class="g-t">நினைவூட்டல்கள்</div>
+          <div class="g-desc">மாத்திரைகள் & பரிசோதனைகளை மறக்காதீர்கள்.</div>
+        </div>
+      </div>
+
+      <div class="g-item" style="border-left: 5px solid #EF4444; background: linear-gradient(to right, #fff, rgba(239,68,68,0.05))">
+        <div class="g-ico" style="background:rgba(239,68,68,0.15); color:#EF4444">🚨</div>
+        <div class="g-info">
+          <div class="g-t">அவசர உதவி (SOS)</div>
+          <div class="g-desc">உங்கள் இருப்பிடத்தை பகிர SOS பட்டனை பயன்படுத்தவும்.</div>
+        </div>
+      </div>
+      
+      <div class="g-item" style="border-left: 5px solid #8B5CF6; background: linear-gradient(to right, #fff, rgba(139,92,246,0.05))">
+        <div class="g-ico" style="background:rgba(139,92,246,0.15); color:#8B5CF6">🏛️</div>
+        <div class="g-info">
+          <div class="g-t">அரசு திட்டங்கள்</div>
+          <div class="g-desc">நிதியுதவிகள் & நலத்திட்டங்களை தெரிந்துகொள்ளுங்கள்.</div>
+        </div>
+      </div>
+    </div>
+    
+    <button class="set-btn-p" onclick="closeGuide()" style="margin-top:25px; width:100%">புரிந்தது (Got it!)</button>
+  </div>
+</body>
 </html>

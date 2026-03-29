@@ -6,7 +6,10 @@ const defaultUser = {
   name: 'லக்ஷ்மி',
   ename: 'Lakshmi',
   week: 24,
-  phone: '919876543210'
+  phone: '919876543210',
+  age: 26,
+  weight: 62.5,
+  height: 158
 };
 
 // Week-specific data for timeline
@@ -101,21 +104,62 @@ function initUser() {
 function openSettings() {
   document.getElementById('si-name').value = user.name;
   document.getElementById('si-week').value = user.week;
+  document.getElementById('si-age').value = user.age || "";
+  document.getElementById('si-weight').value = user.weight || "";
+  document.getElementById('si-height').value = user.height || "";
   document.getElementById('si-phone').value = user.phone;
   document.getElementById('set-ov').classList.add('open');
 }
 
 function closeSettings() { document.getElementById('set-ov').classList.remove('open'); }
 
+function updateApp() {
+  if (!user) return;
+  initUser();
+  renderRem();
+  renderFood();
+  renderEdu();
+  renderSchemes();
+  renderPersonalizedDiet();
+  // Sync the week grid with current trimester
+  const trimester = Math.max(1, Math.min(3, Math.ceil(user.week / 13)));
+  
+  // Highlight correct tab
+  document.querySelectorAll('.tt').forEach((tab, idx) => {
+    if (idx + 1 === trimester) tab.classList.add('active');
+    else tab.classList.remove('active');
+  });
+  
+  buildWkGrid(trimester);
+  
+  // Update timeline if it's currently rendered
+  const m = document.getElementById('milestone-container');
+  if (m && m.innerHTML !== "") {
+    renderJourney();
+  }
+}
+
 function saveSettings() {
   const newName = document.getElementById('si-name').value.trim();
   const newWeek = parseInt(document.getElementById('si-week').value);
   const newPhone = document.getElementById('si-phone').value.trim();
-  if (newName) { user.name = newName; user.ename = newName; }
+  const newAge = parseInt(document.getElementById('si-age').value);
+  const newWeight = parseFloat(document.getElementById('si-weight').value);
+  const newHeight = parseInt(document.getElementById('si-height').value);
+
+  if (newName) { 
+    user.name = newName; 
+    // Only update ename if it doesn't already exist or we want to overwrite
+    user.ename = newName; 
+  }
   if (newWeek && newWeek >= 1 && newWeek <= 40) user.week = newWeek;
   if (newPhone) user.phone = newPhone;
+  if (!isNaN(newAge)) user.age = newAge;
+  if (!isNaN(newWeight)) user.weight = newWeight;
+  if (!isNaN(newHeight)) user.height = newHeight;
+
   localStorage.setItem('amma_user', JSON.stringify(user));
-  initUser();
+  updateApp();
   closeSettings();
   toast('✅ தகவல்கள் சேமிக்கப்பட்டன!');
 }
@@ -128,7 +172,7 @@ function handleLogout() {
 }
 
 /* DATA */
-const GEMINI_API_KEY = "AIzaSyCztWUEJUnhz-aWJYTJGqzVVRfgi0dPy4c";
+let GEMINI_API_KEY = localStorage.getItem('amma_api_key') || "AIzaSyCztWUEJUnhz-aWJYTJGqzVVRfgi0dPy4c";
 
 // Simulated AI Responses for Demo Mode
 const DEMO_AI = {
@@ -197,7 +241,200 @@ const eduData = [
     ]
   },
 ];
-const wkInfo = { 1: { e: '🌱', i: 'கரு உருவாகிறது. Fertilization occurs.' }, 4: { e: '🫘', i: 'இதயம் துடிக்கத் தொடங்குகிறது. Heart begins to beat.' }, 8: { e: '🍓', i: 'விரல்கள் உருவாகின்றன. Fingers forming.' }, 12: { e: '🍋', i: 'முதல் trimester முடிகிறது. End of 1st trimester.' }, 16: { e: '🥑', i: 'குழந்தை நகர்கிறது! Baby moving now!' }, 20: { e: '🍌', i: 'பாதி பயணம் முடிந்தது! Halfway there.' }, 24: { e: '🌽', i: 'நுரையீரல் வளர்கின்றன. Lungs developing. Eyes opening.' }, 28: { e: '🍆', i: 'மூன்றாம் trimester தொடங்குகிறது!' }, 32: { e: '🥥', i: 'குழந்தை திரும்புகிறது. Baby turning head-down.' }, 36: { e: '🎃', i: 'கிட்டத்தட்ட தயார்! Lungs fully mature.' }, 40: { e: '👶', i: 'குழந்தை பிறக்க தயார்! Baby ready!' } };
+const wkInfo = {
+  1: { e: '🌱', i: 'கரு உருவாகிறது. Fertilization occurs.' },
+  2: { e: '✨', i: 'உயிரணுக்கள் வளரத் தொடங்குகின்றன. Cell division begins.' },
+  3: { e: '🧬', i: 'உங்கள் குழந்தையின் DNA தீர்மானிக்கப்படுகிறது. DNA is set.' },
+  4: { e: '🫘', i: 'இதயம் துடிக்கத் தொடங்குகிறது. Heart begins to beat.' },
+  5: { e: '💉', i: 'ரத்த ஓட்டம் ஆரம்பிக்கிறது. Blood circulation starts.' },
+  6: { e: '👂', i: 'காதுகள் மற்றும் கண்கள் உருக் கொள்கின்றன. Ears/eyes form.' },
+  7: { e: '🧠', i: 'மூளை வளர்ச்சி வேகமாக நடக்கிறது. Brain develops rapidly.' },
+  8: { e: '🍓', i: 'விரல்கள் உருவாகின்றன. Fingers forming.' },
+  9: { e: '🦵', i: 'கை கால்கள் அசையத் தொடங்குகின்றன. Limbs starting to move.' },
+  10: { e: '🦷', i: 'பற்களின் மொட்டுகள் உருவாகின்றன. Tooth buds forming.' },
+  11: { e: '🦴', i: 'எலும்புகள் கடினமாகத் தொடங்குகின்றன. Bones hardening.' },
+  12: { e: '🍋', i: 'முதல் trimester முடிகிறது. End of 1st trimester.' },
+  13: { e: '🗳️', i: 'குழந்தை இப்போது முழுமையாக உருவானது. Fully formed baby.' },
+  14: { e: '👅', i: 'சுவை மொட்டுகள் உருவாகின்றன. Taste buds develop.' },
+  15: { e: '💡', i: 'குழந்தை ஒளியை உணர முடியும். Baby can sense light.' },
+  16: { e: '🥑', i: 'குழந்தை நகர்கிறது! Baby moving now!' },
+  17: { e: '👣', i: 'கைரேகைகள் தோன்றுகின்றன. Fingerprints appearing.' },
+  18: { e: '👂', i: 'குழந்தையால் சத்தம் கேட்க முடியும். Baby can hear.' },
+  19: { e: '🛡️', i: 'பாதுகாப்பான மெல்லிய தோல் படலம். Vernix caseosa forms.' },
+  20: { e: '🍌', i: 'பாதி பயணம் முடிந்தது! Halfway there.' },
+  21: { e: '🦶', i: 'குழந்தை உதைக்கத் தொடங்கும். Kick counts start soon.' },
+  22: { e: '💋', i: 'உதடுகள் மற்றும் கண் இமைகள் தெளிவாகும். Lips/brows clear.' },
+  23: { e: '🥑', i: 'குழந்தை உங்கள் குரலை அடையாளம் காணும். Recognizes voice.' },
+  24: { e: '🌽', i: 'நுரையீரல் வளர்கின்றன. Lungs developing. Eyes opening.' },
+  25: { e: '💤', i: 'குழந்தை தூங்கும் பழக்கத்தை பெறும். Sleep cycles start.' },
+  26: { e: '👃', i: 'மூச்சு விடும் பயிற்சி தொடங்கும். Inhaling amnio fluid.' },
+  27: { e: '👁️', i: 'கண்கள் திறக்கின்றன. Eyes can open and close.' },
+  28: { e: '🍆', i: 'மூன்றாம் trimester தொடங்குகிறது!' },
+  29: { e: '🌡️', i: 'உடல் வெப்பநிலையை சீராக்க முடியும். Regulates temp.' },
+  30: { e: '🧠', i: 'மூளை மடிப்புகள் உருவாகின்றன. Brain folds develop.' },
+  31: { e: '🌟', i: 'ஐந்து புலன்களும் வேலை செய்கின்றன. All 5 senses work.' },
+  32: { e: '🥥', i: 'குழந்தை திரும்புகிறது. Baby turning head-down.' },
+  33: { e: '🦴', i: 'எலும்புகள் வலுவடைந்து வருகின்றன. Stronger bones.' },
+  34: { e: '🛡️', i: 'நோய் எதிர்ப்பு சக்தி கிடைக்கிறது. Getting immunity.' },
+  35: { e: '🍑', i: 'குழந்தை குண்டாகத் தொடங்குகிறது. Gaining baby fat.' },
+  36: { e: '🎃', i: 'கிட்டத்தட்ட தயார்! Lungs fully mature.' },
+  37: { e: '🏁', i: 'குழந்தை முழு வளர்ச்சியடைந்தது. Full term baby.' },
+  38: { e: '👶', i: 'எந்த நேரத்திலும் வரலாம். Can arrive any time.' },
+  39: { e: '🤱', i: 'தாய்மைக்கு தயாராகுங்கள்! Prepare for birth.' },
+  40: { e: '👶', i: 'குழந்தை பிறக்க தயார்! Baby ready!' }
+};
+
+/* ======================================================
+   GOVERNMENT MATERNAL SCHEMES DATA
+====================================================== */
+const schemesData = [
+  {
+    id:'s1', type:'central', cat:['cash','nutrition'],
+    em:'🤰', col:'#F43F5E',
+    name:'PM Matru Vandana Yojana (PMMVY)',
+    tamil:'பிரதம மந்திரி மாதுரு வந்தனா யோஜனா',
+    badge:'💰 Rs.5,000 பண உதவி',
+    desc:'கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு மத்திய அரசு Rs.5,000 வழங்குகிறது. முதல் குழந்தைக்கு மட்டும்.',
+    benefits:['Rs.1,000 — கர்ப்பம் பதிவு செய்த பிறகு','Rs.2,000 — 6 மாத antenatal check-up பிறகு','Rs.2,000 — குழந்தை பிறந்து BCG/OPV/DPT தடுப்பூசி பிறகு'],
+    who:'வயது 19+ கர்ப்பிணி பெண்கள். முதல் உயிரோடு பிறந்த குழந்தை.',
+    how:'அருகில் உள்ள Anganwadi / PHC-ல் விண்ணப்பிக்கவும். Aadhar, Bank account தேவை.',
+    link:'https://pmmvy.wcd.gov.in/'
+  },
+  {
+    id:'s2', type:'central', cat:['nutrition'],
+    em:'🍱', col:'#14B8A6',
+    name:'ICDS — Anganwadi Nutrition Programme',
+    tamil:'ஒருங்கிணைந்த குழந்தை வளர்ச்சி திட்டம் (ICDS)',
+    badge:'🍱 இலவச ஊட்டச்சத்து',
+    desc:'Anganwadi மையம் மூலம் கர்ப்பிணி மற்றும் தாய்ப்பால் ஊட்டும் தாய்மார்களுக்கு இலவச சத்துணவு வழங்கப்படுகிறது.',
+    benefits:['தினமும் இலவச சத்துணவு பொட்டலம்','இரும்பு மற்றும் ஃபோலிக் அமிலம் மாத்திரை','எடை கண்காணிப்பு & சுகாதார ஆலோசனை','தடுப்பூசி சேவை'],
+    who:'6 மாதம் கர்ப்பமான அனைத்து பெண்களும்.',
+    how:'அருகில் உள்ள Anganwadi மையத்தில் பதிவு செய்யவும். இலவசம்!',
+    link:''
+  },
+  {
+    id:'s3', type:'state', cat:['cash'],
+    em:'🌸', col:'#f5a623',
+    name:'Dr. Muthulakshmi Reddy Maternity Benefit Scheme',
+    tamil:'டாக்டர் முத்துலக்ஷ்மி ரெட்டி மகப்பேறு உதவித் திட்டம்',
+    badge:'💰 Rs.18,000 பண உதவி',
+    desc:'தமிழ்நாடு அரசு BPL கர்ப்பிணி தாய்மார்களுக்கு Rs.18,000 வரை நிதி உதவி வழங்குகிறது.',
+    benefits:['Rs.4,000 — கர்ப்பம் 8-வது மாதத்தில்','Rs.6,000 — பிரசவத்திற்கு பிறகு (பெண் குழந்தை Rs.8,000)','Rs.4,000 — குழந்தைக்கு 3 மாதத்தில்','Rs.4,000 — குழந்தைக்கு 1 வயதில் (பெண் குழந்தை Rs.6,000)'],
+    who:'BPL குடும்ப பெண்கள், வருமான சான்றிதழ் தேவை. அரசு மருத்துவமனையில் பிரசவம் வேண்டும்.',
+    how:'அருகில் உள்ள Government Hospital / PHC-ல் விண்ணப்பிக்கவும்.',
+    link:''
+  },
+  {
+    id:'s4', type:'state', cat:['nutrition','cash'],
+    em:'🥛', col:'#FF85A1',
+    name:'Amma Baby Care Kit',
+    tamil:'அம்மா குழந்தை பராமரிப்பு கிட்',
+    badge:'🎁 இலவச Baby Kit',
+    desc:'தமிழ்நாடு அரசு அரசு மருத்துவமனைகளில் பிரசவிக்கும் தாய்மார்களுக்கு இலவச Baby Kit வழங்குகிறது.',
+    benefits:['குழந்தைக்கு ஆடைகள், போர்வை','தாய்க்கு சேலை & நைட்டி','Baby oil, soap, powder','தொட்டில் & அத்தியாவசிய பொருட்கள்'],
+    who:'அரசு மருத்துவமனையில் பிரசவிக்கும் அனைத்து தாய்மார்களும்.',
+    how:'அரசு மருத்துவமனையில் பிரசவிக்கும்போது தானாக வழங்கப்படும்.',
+    link:''
+  },
+  {
+    id:'s5', type:'central', cat:['nutrition'],
+    em:'🏥', col:'#14B8A6',
+    name:'Janani Suraksha Yojana (JSY)',
+    tamil:'ஜனனி சுரக்ஷா யோஜனா (JSY)',
+    badge:'💰 Rs.1,400 பிரசவ உதவி',
+    desc:'BPL / SC / ST கர்ப்பிணிகளுக்கு அரசு மருத்துவமனையில் பிரசவிக்க ஊக்குவிக்கும் மத்திய திட்டம்.',
+    benefits:['நகர்ப்புறம்: Rs.1,000 பண உதவி','கிராமப்புறம்: Rs.1,400 பண உதவி','ASHA worker Rs.600 (Rural) ஊக்கத்தொகை','இலவச மருத்துவமனை பிரசவம்'],
+    who:'BPL பெண்கள், SC/ST தாய்மார்கள். அரசு மருத்துவமனையில் பிரசவம் கட்டாயம்.',
+    how:'அருகில் உள்ள ANM / ASHA worker-இடம் கேளுங்கள். BPL card, Aadhar தேவை.',
+    link:''
+  },
+  {
+    id:'s6', type:'state', cat:['cash'],
+    em:'👩‍⚕️', col:'#ff6b8a',
+    name:'Tamil Nadu Maternity Leave Protection',
+    tamil:'தமிழ்நாடு மகப்பேறு விடுப்பு சட்டம்',
+    badge:'📋 26 வார முழு விடுப்பு',
+    desc:'தமிழ்நாடு பெண் தொழிலாளர்களுக்கு 26 வாரம் முழு ஊதியத்துடன் மகப்பேறு விடுப்பு வழங்குகிறது.',
+    benefits:['26 வார முழு ஊதிய விடுப்பு','மூன்றாம் குழந்தைக்கு 12 வார விடுப்பு','தத்தெடுப்பு — 12 வார விடுப்பு','Miscarriage — 6 வார விடுப்பு'],
+    who:'அமைவு தொழிலாளர், கட்டமைப்புத் துறை பெண்கள்.',
+    how:'பணியிடத்தில் HR மேலாளரிடம் கேளுங்கள். ESI / Provident Fund பதிவு தேவை.',
+    link:''
+  },
+  {
+    id:'s7', type:'central', cat:['nutrition'],
+    em:'🤱', col:'#34d399',
+    name:'Pradhan Mantri Surakshit Matritva Abhiyan (PMSMA)',
+    tamil:'பிரதம மந்திரி சுரக்ஷித் மாத்ரித்வா அபியான்',
+    badge:'🩺 இலவச Antenatal Check-up',
+    desc:'ஒவ்வொரு மாதமும் 9-ம் தேதி இலவச antenatal check-up — Blood test, Ultrasound, BP, Weight அனைத்தும் இலவசம்.',
+    benefits:['Blood test — Hb, Blood Group, HIV, Syphilis','Ultrasound scan — இலவசம்','BP & Weight check','Iron / Calcium மாத்திரை வழங்கல்'],
+    who:'அனைத்து கர்ப்பிணி பெண்களும் — BPL / APL பேதமில்லை.',
+    how:'அருகில் உள்ள PHC / District Hospital-ல் ஒவ்வொரு மாதம் 9-ம் தேதி செல்லுங்கள்.',
+    link:''
+  },
+  {
+    id:'s8', type:'state', cat:['cash','nutrition'],
+    em:'🏫', col:'#f5a623',
+    name:'Kalaignar Magalir Urimai Thittam',
+    tamil:'கலைஞர் மகளிர் உரிமை திட்டம்',
+    badge:'💰 Rs.1,000 / மாதம்',
+    desc:'தமிழ்நாடு அரசு BPL குடும்பத்தில் உள்ள பெண்களுக்கு மாதம் Rs.1,000 நிதி உதவி வழங்குகிறது.',
+    benefits:['மாதம் Rs.1,000 நேரடி வங்கி கணக்கில்','ஆண்டுக்கு Rs.12,000','BPL ration card உள்ள அனைத்து பெண்களுக்கும்'],
+    who:'21 வயது மேல் உள்ள BPL பெண்கள். ration card, Aadhar தேவை.',
+    how:'அருகில் உள்ள Ration Shop / Village Administrative Office-ல் பதிவு செய்யவும்.',
+    link:''
+  },
+];
+
+let schCurrentFilter = 'all';
+
+function renderSchemes(filter) {
+  filter = filter || 'all';
+  schCurrentFilter = filter;
+  const filtered = filter === 'all'
+    ? schemesData
+    : schemesData.filter(s => s.cat.includes(filter) || s.type === filter);
+  const el = document.getElementById('sch-list');
+  if (!el) return;
+  el.innerHTML = filtered.map(s => `
+    <div class="sch-card" id="schcard-${s.id}">
+      <div class="sch-card-top">
+        <div class="sch-card-ico" style="background:${s.col}22;border:1.5px solid ${s.col}44">${s.em}</div>
+        <div class="sch-card-info">
+          <div class="sch-badge" style="background:${s.col}22;color:${s.col};border:1px solid ${s.col}33">${s.badge}</div>
+          <div class="sch-name">${s.name}</div>
+          <div class="sch-tamil">${s.tamil}</div>
+        </div>
+        <span class="sch-type-tag ${s.type}">${s.type === 'central' ? '🇮🇳 மத்திய' : 'TN மாநில'}</span>
+      </div>
+      <div class="sch-desc">${s.desc}</div>
+      <div class="sch-expand" id="schexp-${s.id}" style="display:none">
+        <div class="sch-section-hd">Benefits — நன்மைகள்</div>
+        <ul class="sch-ul">${s.benefits.map(b => '<li>' + b + '</li>').join('')}</ul>
+        <div class="sch-section-hd">Eligibility — யாருக்கு?</div>
+        <div class="sch-sec-txt">${s.who}</div>
+        <div class="sch-section-hd">How to Apply — எப்படி பெறுவது?</div>
+        <div class="sch-sec-txt">${s.how}</div>
+        ${s.link ? '<a href="' + s.link + '" target="_blank" class="sch-link-btn">Official Website</a>' : ''}
+      </div>
+      <button class="sch-toggle-btn" id="schbtn-${s.id}" onclick="toggleScheme('${s.id}')">More Details</button>
+    </div>`).join('');
+}
+
+function toggleScheme(id) {
+  const exp = document.getElementById('schexp-' + id);
+  const btn = document.getElementById('schbtn-' + id);
+  const isOpen = exp.style.display !== 'none';
+  exp.style.display = isOpen ? 'none' : 'block';
+  btn.textContent = isOpen ? 'More Details' : 'Close';
+  btn.style.color = isOpen ? '' : 'var(--rose)';
+}
+
+function filterSchemes(filter, el) {
+  document.querySelectorAll('.sch-ftag').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderSchemes(filter);
+}
 
 /* ADD REMINDER */
 let selRemIco = '💊';
@@ -285,6 +522,81 @@ function togR(i) {
   const b = document.getElementById('rc' + i); b.classList.toggle('done');
   toast(b.classList.contains('done') ? '✅ முடிந்தது!' : '↩ மீண்டும்');
 }
+function renderPersonalizedDiet() {
+  if (!user || !user.weight || !user.height) {
+    document.getElementById('diet-plan-container').innerHTML = `
+      <div class="dp-card" style="border-left-color: var(--gold)">
+        <div class="dp-h">உணவுத் திட்டத்தை இயக்கவும்</div>
+        <div class="dp-sub">அமைப்புகளில் உங்கள் எடை மற்றும் உயரத்தை சேர்த்தால் சிறந்த உணவுத் திட்டத்தை வழங்க முடியும்.</div>
+        <button class="addb" onclick="openSettings()">Profile Update</button>
+      </div>`;
+    return;
+  }
+
+  const bmi = (user.weight / ((user.height / 100) ** 2)).toFixed(1);
+  let status = "சாதாரண எடை (Normal)";
+  let statusColor = "var(--rose2)";
+  let recommendations = [];
+
+  if (bmi < 18.5) {
+    status = "குறைவான எடை (Underweight)";
+    statusColor = "var(--blue)";
+    recommendations = [
+      { i: '🥚', t: 'புரதம் அவசியம்', m: 'முட்டை, பால் மற்றும் பருப்பு வகைகளை அதிகம் சேர்க்கவும்.' },
+      { i: '🥥', t: 'நல்ல கொழுப்புகள்', m: 'தேங்காய், நிலக்கடலை மற்றும் எள் உருண்டை சாப்பிடவும்.' }
+    ];
+  } else if (bmi > 25) {
+    status = "அதிக எடை (Overweight)";
+    statusColor = "var(--red)";
+    recommendations = [
+      { i: '🥗', t: 'காய்கறிகள் அதிகம்', m: 'எண்ணெய் மற்றும் இனிப்பு உணவுகளை குறைக்கவும். கீரைகள் அதிகம் எடுக்கவும்.' },
+      { i: '💧', t: 'நீர்ச்சத்து', m: 'அடிக்கடி தண்ணீர் குடிக்கவும், பழச்சாறுகளை சர்க்கரை இன்றி குடிக்கவும்.' }
+    ];
+  } else {
+    recommendations = [
+      { i: '🌾', t: 'சீரான உணவு', m: 'ராகி, கம்பு போன்ற சிறுதானியங்களை உணவில் சேர்க்கவும்.' },
+      { i: '🍎', t: 'பழங்கள்', m: 'தினமும் ஒரு சீசன் பழம் (ஆப்பிள், கொய்யா, மாதுளை) சாப்பிடவும்.' }
+    ];
+  }
+
+  // Week based additions
+  if (user.week > 28) {
+    recommendations.push({ i: '🥛', t: 'கால்சியம் கூடுதல்', m: 'குழந்தை வளர்ச்சிக்கு பால், தயிர் மற்றும் மீன் வகைகள் மிக முக்கியம்.' });
+  } else {
+    recommendations.push({ i: '🌿', t: 'இரும்புச் சத்து', m: 'முருங்கை கீரை மற்றும் பேரீச்சம்பழம் இரும்புச்சத்தை அதிகரிக்கும்.' });
+  }
+
+  document.getElementById('diet-plan-container').innerHTML = `
+    <div class="dp-card">
+      <div class="dp-h">உங்களின் இன்றைய உணவுத் திட்டம்</div>
+      <div class="dp-sub">தனிப்பயனாக்கப்பட்ட ஆரோக்கிய ஆலோசனை</div>
+      
+      <div class="dp-bmi-box">
+        <div>
+          <div class="dp-bmi-lbl">உடல் நிலை (Status)</div>
+          <div class="dp-bmi-v" style="color:${statusColor}">${status}</div>
+        </div>
+        <div>
+          <div class="dp-bmi-lbl">BMI Score</div>
+          <div class="dp-bmi-v">${bmi}</div>
+        </div>
+      </div>
+
+      <div class="dp-list">
+        ${recommendations.map(r => `
+          <div class="dp-item">
+            <div class="dp-ico">${r.i}</div>
+            <div class="dp-det">
+              <div class="dp-det-t">${r.t}</div>
+              <div class="dp-det-m">${r.m}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderFood(f = 'all') {
   document.getElementById('food-list').innerHTML = foodData.filter(x => f === 'all' || x.ty.includes(f)).map(x => `
     <div class="fi">
@@ -313,10 +625,7 @@ function renderEdu() {
       <div class="eib" style="background:linear-gradient(135deg,${e.g})">${e.em}</div>
       <div class="eib2">
         <div class="eit">${e.t}</div><div class="eis">${e.s}</div>
-        <div class="eip">
-          <div class="eipm"><span>Progress</span><span>${e.p}%${e.done ? ' \u2713' : ''}</span></div>
-          <div class="ebar"><div class="efill" style="width:${e.p}%;background:${e.c}"></div></div>
-        </div>
+
         <div class="edu-body">
           ${(e.content || []).map(line => `<div class="edu-line">${line}</div>`).join('')}
         </div>
@@ -419,6 +728,99 @@ function showWk(w) {
 }
 
 function selTri(n, el) { document.querySelectorAll('.tt').forEach(t => t.classList.remove('active')); el.classList.add('active'); buildWkGrid(n); }
+
+/* TIMELINE TOGGLE */
+let currentTlView = 'grid';
+
+function switchTlView(view) {
+  currentTlView = view;
+  const gridView = document.getElementById('tl-grid-view');
+  const journeyView = document.getElementById('tl-journey-view');
+  const btnGrid = document.getElementById('tl-btn-grid');
+  const btnJrny = document.getElementById('tl-btn-journey');
+
+  if (view === 'grid') {
+    gridView.style.display = 'block';
+    journeyView.style.display = 'none';
+    btnGrid.classList.add('active');
+    btnJrny.classList.remove('active');
+  } else {
+    gridView.style.display = 'none';
+    journeyView.style.display = 'block';
+    btnGrid.classList.remove('active');
+    btnJrny.classList.add('active');
+    renderJourney();
+  }
+}
+
+/* JOURNEY TIMELINE DATA & RENDER */
+const journeyMilestones = [
+  { week: 1,  tri: 1, e: '🌱', t: 'கரு உருவாகிறது', en: 'Conception', tip: 'ஃபோலிக் அமிலம் ஆரம்பியுங்கள்.' },
+  { week: 4,  tri: 1, e: '❤️', t: 'இதயம் துடிக்கிறது', en: 'Heart Beating', tip: 'முதல் antenatal check-up திட்டமிடுங்கள்.' },
+  { week: 8,  tri: 1, e: '🤲', t: 'விரல்கள் உருவாகின்றன', en: 'Fingers Forming', tip: 'குமட்டல் இயல்பானது — இஞ்சி டீ குடிக்கலாம்.' },
+  { week: 12, tri: 1, e: '🍋', t: 'முதல் trimester முடிந்தது!', en: '1st Trimester Complete', tip: 'Nuchal scan செய்யுங்கள்.' },
+  { week: 16, tri: 2, e: '🥑', t: 'குழந்தை அசைகிறது!', en: 'Baby Moving', tip: 'Iron tablet தினமும் மறக்காதீர்கள்.' },
+  { week: 20, tri: 2, e: '🍌', t: 'பாதி பயணம் முடிந்தது!', en: 'Halfway There!', tip: 'Anomaly scan செய்யுங்கள்.' },
+  { week: 24, tri: 2, e: '🌽', t: 'நுரையீரல் வளர்கிறது', en: 'Lungs Developing', tip: 'Glucose test பற்றி மருத்துவரிடம் கேளுங்கள்.' },
+  { week: 27, tri: 3, e: '🍆', t: 'மூன்றாம் trimester!', en: '3rd Trimester Begins', tip: 'பிரசவ வகுப்புகளில் சேருங்கள்.' },
+  { week: 32, tri: 3, e: '🥥', t: 'குழந்தை திரும்புகிறது', en: 'Baby Turning Head-Down', tip: 'பிரசவ பை தயார் செய்யுங்கள்.' },
+  { week: 36, tri: 3, e: '✨', t: 'நுரையீரல் தயாராகிறது', en: 'Lungs Maturing', tip: 'மருத்துவமனை தேர்வு செய்யுங்கள்.' },
+  { week: 40, tri: 3, e: '👶', t: 'குழந்தை பிறக்க தயார்!', en: 'Baby Ready!', tip: 'பயப்படாதீர்கள். நீங்கள் தயார்!' },
+];
+
+const triColors = {
+  1: { col: '#a78bfa', bg: 'rgba(167,139,250,0.12)', border: 'rgba(167,139,250,0.3)', label: '1st Trimester · வார 1–13' },
+  2: { col: '#4fa3ff', bg: 'rgba(79,163,255,0.12)', border: 'rgba(79,163,255,0.3)', label: '2nd Trimester · வார 14–26' },
+  3: { col: '#34d399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.3)', label: '3rd Trimester · வார 27–40' },
+};
+
+function renderJourney() {
+  const uw = user ? user.week : 24;
+  let lastTri = 0;
+  let html = '';
+
+  journeyMilestones.forEach((m, idx) => {
+    const tc = triColors[m.tri];
+    if (m.tri !== lastTri) {
+      if (lastTri !== 0) html += `</div>`; // close prev tri group
+      html += `<div class="jrny-tri-group">
+        <div class="jrny-tri-label" style="color:${tc.col}">${tc.label}</div>`;
+      lastTri = m.tri;
+    }
+
+    const isPast = m.week < uw;
+    const isNow  = m.week === uw || (idx < journeyMilestones.length - 1 && uw > m.week && uw < journeyMilestones[idx + 1].week);
+    const isFuture = !isPast && !isNow;
+
+    const stateClass = isPast ? 'past' : isNow ? 'now' : 'future';
+    const dotColor = isPast ? tc.col : isNow ? 'var(--rose)' : 'var(--muted)';
+
+    html += `
+      <div class="jrny-item ${stateClass}" onclick="showWk(${m.week}); switchTlView('grid')">
+        <div class="jrny-dot-col">
+          <div class="jrny-dot" style="background:${dotColor}; box-shadow:${isNow ? `0 0 0 5px rgba(255,107,138,0.2)` : 'none'}">
+            ${isPast ? '✓' : ''}
+          </div>
+          ${idx < journeyMilestones.length - 1 ? `<div class="jrny-line" style="background:${isPast ? tc.col : 'var(--border2)'}"></div>` : ''}
+        </div>
+        <div class="jrny-card" style="border-color:${isNow ? 'var(--rose)' : isFuture ? 'var(--border)' : tc.border}; background:${isNow ? 'rgba(255,107,138,0.07)' : 'var(--card)'}">
+          <div class="jrny-week-tag" style="color:${dotColor}">வாரம் ${m.week}</div>
+          <div class="jrny-top">
+            <span class="jrny-em">${m.e}</span>
+            <div>
+              <div class="jrny-title">${m.t}</div>
+              <div class="jrny-en">${m.en}</div>
+            </div>
+            ${isNow ? '<span class="jrny-you-badge">← நீங்கள்</span>' : ''}
+          </div>
+          ${!isFuture ? `<div class="jrny-tip">\ud83d\udca1 ${m.tip}</div>` : ''}
+        </div>
+      </div>`;
+  });
+
+  if (lastTri !== 0) html += `</div>`; // close last tri group
+  document.getElementById('jrny-list').innerHTML = html;
+}
 
 /* NAV */
 function goTo(p) {
@@ -640,6 +1042,8 @@ function openSOS() {
 
   document.getElementById('sos-name-disp').textContent = user.name || 'அம்மா';
   document.getElementById('sos-week-disp').textContent = (user.week || 24) + ' வாரம்';
+  document.getElementById('sos-age-disp').textContent = user.age || '—';
+  document.getElementById('sos-weight-disp').textContent = user.weight || '—';
   document.getElementById('sos-fam').textContent = user.phone || 'Family Contact';
 
   sosCount = 5;
@@ -697,7 +1101,10 @@ function fireSOS() {
   const msg =
     '🚨 URGENT SOS — EMERGENCY HELP NEEDED! 🚨\n\n' +
     '👤 பெயர்: ' + name + '\n' +
-    '🤰 கர்ப்ப வாரம்: ' + week + '\n\n' +
+    '🤰 கர்ப்ப வாரம்: ' + week + '\n' +
+    '📅 வயது: ' + (user.age || '—') + '\n' +
+    '⚖️ உடல் எடை: ' + (user.weight || '—') + ' kg\n' +
+    '📏 உயரம்: ' + (user.height || '—') + ' cm\n\n' +
     name + ' அம்மாவுக்கு உடல் நலம் சரி இல்லை. உடனடியாக உதவி தேவை!\n\n' +
     (currentAddr ? '🏠 முகவரி:\n' + currentAddr + '\n\n' : '') +
     (liveCoords ? '📍 நேரடி இருப்பிடம்:\n' + mapsLink + '\n\n' : '') +
@@ -758,7 +1165,7 @@ function addBot(tx) {
   if (!m) return;
   m.innerHTML += `
     <div class="msg bot">
-      <div class="mav">🌸</div>
+      <div class="mav"><img src="assets/logo.png" style="width:100%;height:100%;object-fit:contain"></div>
       <div class="mb-wrap">
         <div class="mb">${tx}</div>
         <div class="mt">${ts()}</div>
@@ -784,7 +1191,7 @@ function showTyping() {
   if (!m) return;
   m.innerHTML += `
     <div class="msg bot" id="typ">
-      <div class="mav">🌸</div>
+      <div class="mav"><img src="assets/logo.png" style="width:100%;height:100%;object-fit:contain"></div>
       <div class="mb-wrap">
         <div class="mb" style="padding:10px 18px">
           <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
@@ -806,33 +1213,51 @@ async function sendChat() {
   showTyping();
 
   try {
-    // v1beta is often more compatible with flash models and new keys
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: hist,
-        systemInstruction: { parts: [{ text: SYS }] },
-        generationConfig: { maxOutputTokens: 800, temperature: 0.7 }
-      })
-    });
+    const currentSYS = SYS + `\n\nDYNAMIC CONTEXT:\nThe mother is currently in Week ${user.week} of her pregnancy. Her weight is ${user.weight || 'unknown'} kg and height is ${user.height || 'unknown'} cm. Use this to provide specific advice for this stage.`;
 
-    let data = await res.json();
-
-    // Final fallback to gemini-pro if flash is still problematic
-    if (!res.ok && data.error?.message?.includes('not found')) {
-      const fbRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`, {
+    let data;
+    try {
+      const resFlash = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: hist,
-          generationConfig: { maxOutputTokens: 800, temperature: 0.7 }
+          systemInstruction: { parts: [{ text: currentSYS }] },
+          generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
         })
       });
-      data = await fbRes.json();
+      data = await resFlash.json();
+      if (!resFlash.ok || !data.candidates) throw new Error(data.error?.message || "Flash failed");
+    } catch (e) {
+      console.warn("Gemini 1.5 Flash failed, trying Pro fallback...", e);
+      
+      // FOR v1 (PRO FALLBACK), we must merge system instruction into the FIRST USER message 
+      // to avoid consecutive 'user' roles error.
+      const modifiedHist = [...hist];
+      if (modifiedHist.length > 0 && modifiedHist[0].role === 'user') {
+        const firstMsg = modifiedHist[0].parts[0].text;
+        modifiedHist[0] = { 
+          role: 'user', 
+          parts: [{ text: `SYSTEM INSTRUCTION: ${currentSYS}\n\nUSER QUESTION: ${firstMsg}` }] 
+        };
+      }
+
+      const resPro = await fetch(`https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: modifiedHist,
+          generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
+        })
+      });
+      data = await resPro.json();
     }
 
-    if (!data.candidates) throw new Error(data.error?.message || 'No candidates');
+    if (!data.candidates) {
+      const errMsg = data.error?.message || 'Invalid API Response';
+      console.error('Gemini Final Error:', data.error);
+      throw new Error(errMsg);
+    }
 
     rmTyping();
 
@@ -843,23 +1268,27 @@ async function sendChat() {
       addBot(reply);
       speak(reply);
     } else {
-      console.warn('No reply in Gemini response:', data);
       addBot('மன்னிக்கவும், பதில் கிடைக்கவில்லை. உங்கள் கேள்வியை மாற்றி கேளுங்கள்.');
     }
   } catch (e) {
     console.error('Fetch error:', e);
-    // DEMO MODE AUTO-FALLBACK
+    rmTyping();
+    
+    // Detailed error toast for debugging
+    if (e.message.includes('API key not valid')) {
+      toast('⚠️ API Key செல்லாதது! (Invalid API Key)');
+    } else if (e.message.includes('quota')) {
+      toast('⚠️ API லிமிட் முடிந்தது! (Quota Exceeded)');
+    } else {
+      toast('⚠️ இணைய இணைப்பு அல்லது API பிழை! (Connection Error)');
+    }
+
+    // FALLBACK TO DEMO MODE
     setTimeout(() => {
-      rmTyping();
       const lowTxt = tx.toLowerCase();
       let dRes = DEMO_AI["default"];
-
-      for (let key in DEMO_AI) {
-        if (lowTxt.includes(key)) { dRes = DEMO_AI[key]; break; }
-      }
-
-      addBot(`✨ AmmA AI:\n${dRes}`);
-
+      for (let key in DEMO_AI) { if (lowTxt.includes(key)) { dRes = DEMO_AI[key]; break; } }
+      addBot(`✨ AmmA AI (Demo Mode):\n${dRes}`);
     }, 800);
   }
 }
@@ -902,16 +1331,23 @@ function voiceChat() {
 function handleLogin() {
   const name = document.getElementById('login-name').value.trim();
   const week = parseInt(document.getElementById('login-week').value);
+  const age = document.getElementById('login-age').value.trim();
+  const weight = document.getElementById('login-weight').value.trim();
+  const height = document.getElementById('login-height').value.trim();
   const phone = document.getElementById('login-phone').value.trim();
 
   if (!name) { toast('⚠️ பெயர் அவசியம்! Name is required'); return; }
   if (!week || week < 1 || week > 40) { toast('⚠️ சரியான வாரத்தை தேர்வு செய்யுங்கள் (1-40)'); return; }
+  if (!age) { toast('⚠️ வயது அவசியம்! Age is required'); return; }
   if (phone.length < 10) { toast('⚠️ SOS எண் சரியாக இல்லை!'); return; }
 
   user = {
     name: name,
     ename: name,
     week: week,
+    age: parseInt(age),
+    weight: parseFloat(weight) || 0,
+    height: parseInt(height) || 0,
     phone: phone
   };
 
@@ -925,9 +1361,7 @@ function handleLogin() {
   setTimeout(() => {
     lp.style.display = 'none';
     document.getElementById('app').style.display = 'block';
-    initUser();
-    renderRem(); renderFood(); renderEdu();
-    buildWkGrid(Math.max(1, Math.min(3, Math.ceil(user.week / 13))));
+    updateApp();
     toast('✅ பதிவு வெற்றிகரமாக முடிந்தது!');
   }, 600);
 }
@@ -952,9 +1386,11 @@ setTimeout(() => {
       // Show main app
       const app = document.getElementById('app');
       if (app) app.style.display = 'block';
-      initUser();
-      renderRem(); renderFood(); renderEdu();
-      buildWkGrid(Math.max(1, Math.min(3, Math.ceil(user.week / 13))));
+      updateApp();
     }
   }, 700);
 }, 2700);
+
+function openGuide() { document.getElementById('guide-ov').classList.add('open'); }
+function closeGuide() { document.getElementById('guide-ov').classList.remove('open'); }
+
